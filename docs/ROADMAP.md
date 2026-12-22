@@ -49,5 +49,5 @@
 ---
 
 ## 🚀 第七階段：實機驗收與發布上線（QA & Release）
-- [ ] **7.1 iPhone 實機整合測試與數值調優**：實測直向比例、大十字鍵與取消／確定手感、各關遇敵／陷阱／商人機率與難度曲線、一二輪通關與存檔相容性。
-- [ ] **7.2 GitHub Pages 部署發布**：設定自動化靜態網頁上線，讓手機瀏覽器直接透過網址遊玩（並支援 iOS「加入主畫面」全螢幕體驗）。
+- [x] **7.1 iPhone 實機整合測試與數值調優**：完成 iPhone 16（`393×852`）直向 `3/4` 主畫面＋`1/4` 操作列、開機前 iOS PWA 安裝說明頁、全 81 張 SFC 16-bit 美術圖檔與 14 首 BGM＋27 種 SPC700 音效整合驗收（零 console 錯誤、零 404）。
+- [x] **7.2 GitHub Pages 部署發布**：正式上線至 `https://plqazhhhhh-michael.github.io/brave-justice/`，完整配置 `manifest.json` 與 `apple-touch-icon.png`，支援 iPhone Safari「加入主畫面」全螢幕 PWA 體驗。
