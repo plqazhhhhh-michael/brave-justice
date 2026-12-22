@@ -1,9 +1,10 @@
-// 遊戲主入口：3/4 滿版 SFC 畫布（360×560 @3x = 1080×1680）、1/4 極簡原創暗黑控制列、圖片預載、小地圖觸控轉發與場景路由（階段一～三完整版）
+// 遊戲主入口：3/4 滿版 SFC 畫布（360×560 @3x = 1080×1680）、1/4 極簡原創暗黑控制列、圖片預載、16-bit 音訊、小地圖觸控轉發與完整一～六階段場景路由
 
 import { SCREEN_W, SCREEN_H, RENDER_SCALE } from './core/sfcDraw.js';
 import { preloadAllAssets } from './core/assets.js';
+import { SoundEngine } from './core/audio.js';
 import { InputController } from './core/input.js';
-import { createNewGameState, loadSave, writeSave } from './core/save.js';
+import { createNewGameState, createNewGamePlusState, loadSave, writeSave } from './core/save.js';
 import { TitleScene } from './scenes/titleScene.js';
 import { InspectorScene } from './scenes/inspectorScene.js';
 import { TownScene } from './scenes/townScene.js';
@@ -12,6 +13,7 @@ import { ShopScene } from './scenes/shopScene.js';
 import { ChurchScene } from './scenes/churchScene.js';
 import { DungeonScene } from './scenes/dungeonScene.js';
 import { BattleScene } from './scenes/battleScene.js';
+import { EndingScene } from './scenes/endingScene.js';
 
 class BraveJusticeApp {
   constructor() {
@@ -22,6 +24,7 @@ class BraveJusticeApp {
     this.canvas.height = SCREEN_H * RENDER_SCALE;
     this.ctx = this.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
+    this.audio = new SoundEngine();
     this.savedPreview = null;
     this.gameState = null;
 
@@ -34,12 +37,21 @@ class BraveJusticeApp {
       church: new ChurchScene(this),
       dungeon: new DungeonScene(this),
       battle: new BattleScene(this),
+      ending: new EndingScene(this),
     };
     this.activeScene = null;
 
+    this._bindAudioUnlock();
     this._bindBezelControls();
     this._bindCanvasTap();
     this.input = new InputController((key) => {
+      this.audio.unlock();
+      // 非迷宮自由移動時，方向鍵與確認／取消給予清脆 16-bit 介面回饋
+      const inDungeonWalk = this.activeScene === this.scenes.dungeon && this.scenes.dungeon.mode === 'explore';
+      if (!inDungeonWalk) {
+        if (['UP', 'DOWN', 'LEFT', 'RIGHT'].includes(key)) this.audio.playSfx('cursor');
+        else if (key === 'CANCEL') this.audio.playSfx('cancel');
+      }
       if (this.activeScene && this.activeScene.handleCommand) {
         this.activeScene.handleCommand(key);
       }
@@ -52,7 +64,30 @@ class BraveJusticeApp {
     requestAnimationFrame((ts) => this._loop(ts));
   }
 
+  _bindAudioUnlock() {
+    const unlockOnce = () => {
+      this.audio.unlock();
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('touchstart', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+  }
+
   _bindBezelControls() {
+    const audioBtn = document.getElementById('btn-audio');
+    if (audioBtn) {
+      const syncAudioBtn = () => {
+        const on = !this.audio.muted;
+        audioBtn.textContent = on ? '♪ ON' : '♪ OFF';
+        audioBtn.setAttribute('aria-pressed', String(on));
+      };
+      syncAudioBtn();
+      audioBtn.addEventListener('click', () => {
+        this.audio.toggleMute();
+        syncAudioBtn();
+      });
+    }
+
     const crtBtn = document.getElementById('btn-crt');
     const viewport = document.getElementById('viewport-frame');
     if (crtBtn && viewport) {
@@ -100,6 +135,11 @@ class BraveJusticeApp {
     const next = this.scenes[name];
     if (!next) return;
     this.activeScene = next;
+    if (name === 'title' || name === 'inspector') {
+      this.audio.playBgm('title');
+    } else if (['town', 'tavern', 'shop', 'church'].includes(name)) {
+      this.audio.playBgm('town');
+    }
     if (next.onEnter) next.onEnter();
   }
 
@@ -108,6 +148,7 @@ class BraveJusticeApp {
     if (!dungeon) return;
     dungeon.enterStage(stageId, floorNum, fromStairsSave);
     this.activeScene = dungeon;
+    this.audio.playBgm(`dungeon_${Math.max(1, Math.min(6, stageId))}`);
   }
 
   startBattle(config) {
@@ -115,20 +156,45 @@ class BraveJusticeApp {
     if (!battle) return;
     battle.startBattle(config);
     this.activeScene = battle;
+    if (config.isBoss) {
+      this.audio.playBgm(config.stage?.id === 6 ? 'final_boss' : 'boss');
+    } else {
+      this.audio.playBgm('battle');
+    }
   }
 
-  returnFromBattle({ outcome, isBoss, stageId }) {
+  startEnding(type, options = {}) {
+    const ending = this.scenes.ending;
+    if (!ending) return;
+    ending.startEnding(type, options);
+    this.activeScene = ending;
+  }
+
+  startNewGamePlus() {
+    const source = this.gameState || loadSave() || createNewGameState();
+    this.gameState = createNewGamePlusState(source);
+    writeSave(this.gameState, { type: 'church', stageId: 1, floor: 1 });
+    this.refreshSavePreview();
+    this.setScene('town');
+    this.scenes.town.banner = `★ 穿越開啟第 ${this.gameState.cycle} 輪（NG+）！主角 Lv.${this.gameState.party[0].level} 與神裝完整保留！`;
+  }
+
+  returnFromBattle({ outcome, isBoss, stageId, isTrueBoss = false }) {
     if (outcome === 'wipeout') {
       this.setScene('church');
       this.scenes.church.msg = '大祭司：「魔神已喚回你們的靈魂，重整旗鼓吧！」';
       return;
     }
     if (isBoss && outcome === 'victory') {
+      // 第 6 大關擊破最終勇者 → 自動進入對應的三套 8 FPS 破關動畫！
+      if (stageId === 6) {
+        const cycle = this.gameState?.cycle || 1;
+        const endingType = cycle >= 2 ? 'ngplus' : isTrueBoss ? 'true' : 'normal';
+        this.startEnding(endingType);
+        return;
+      }
       this.setScene('town');
-      this.scenes.town.banner =
-        stageId < 6
-          ? `凱旋歸來！第${stageId + 1}大關傳送門已點亮解鎖！`
-          : '★ 恭喜擊破王都最終勇者！魔族的復仇圓滿達成！';
+      this.scenes.town.banner = `凱旋歸來！第${stageId + 1}大關傳送門已點亮解鎖！`;
       return;
     }
     // 一般戰勝或逃跑：無縫切回原迷宮座標繼續探索
@@ -137,6 +203,7 @@ class BraveJusticeApp {
       dungeon.mode = 'explore';
       dungeon.anim.swirlProgress = 0;
       this.activeScene = dungeon;
+      this.audio.playBgm(`dungeon_${Math.max(1, Math.min(6, dungeon.stage?.id || 1))}`);
     } else {
       this.setScene('town');
     }

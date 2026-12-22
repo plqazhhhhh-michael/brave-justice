@@ -172,6 +172,7 @@ export class DungeonScene {
     const ny = this.player.y + fwd.dy * stepDelta;
     if (nx <= 0 || ny <= 0 || nx >= this.floor.size - 1 || ny >= this.floor.size - 1 || this.floor.grid[ny][nx] !== 0) {
       this.anim.bumpTimer = 0.18;
+      this.app.audio?.playSfx('bump');
       this._pushLog('前方是堅固的牆壁，無法前進！');
       return;
     }
@@ -180,6 +181,7 @@ export class DungeonScene {
     this.player.x = nx;
     this.player.y = ny;
     this.anim.stepTimer = 0.14;
+    this.app.audio?.playSfx('step');
     revealAround(this.floor, nx, ny, this.player.dir);
 
     const state = this.app.gameState;
@@ -194,6 +196,7 @@ export class DungeonScene {
       this.floor.markers[`${nx},${ny}`] = 'stairs';
       this.stairsSaveCursor = 0;
       this.mode = 'stairs_save';
+      this.app.audio?.playSfx('stairs');
       this._pushLog(
         this.floorNum >= this.stage.floors
           ? '發現通往 Boss 聖殿的大門！'
@@ -220,6 +223,7 @@ export class DungeonScene {
     }
     if (triggered) {
       this.anim.poisonFlash = 1.0;
+      this.app.audio?.playSfx('poison');
       this._pushLog('【中毒】毒素發作，中毒隊員體力減少了！');
     }
   }
@@ -279,10 +283,12 @@ export class DungeonScene {
     }
     this.anim.swirlProgress = 0.01;
     this.mode = 'swirl_encounter';
+    this.app.audio?.playSfx('encounter');
     this._pushLog(`遭遇人類勇者小隊！${this.encounterEnemies.map((e) => e.name).join('・')}`);
   }
 
   _triggerChest(state) {
+    this.app.audio?.playSfx('chest');
     const r = Math.random();
     const w = BALANCE_CONFIG.dungeonEvents.chestDropWeights;
     let title = '發現迷宮寶箱！';

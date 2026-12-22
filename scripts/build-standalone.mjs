@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 零相依打包腳本：將模組化原始碼與全 75 張 SFC 16-bit 最佳化圖片組裝為單檔離線可執行的 HTML（供手機直接點開試玩）
+// 零相依打包腳本：將模組化原始碼與全 81 張 SFC 16-bit 最佳化圖片組裝為單檔離線可執行的 HTML（供手機直接點開試玩）
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +15,7 @@ const MODULE_ORDER = [
   'src/data/equipment.js',
   'src/core/save.js',
   'src/core/assets.js',
+  'src/core/audio.js',
   'src/core/sfcDraw.js',
   'src/core/partyLogic.js',
   'src/core/portraits.js',
@@ -31,6 +32,7 @@ const MODULE_ORDER = [
   'src/scenes/churchScene.js',
   'src/scenes/dungeonScene.js',
   'src/scenes/battleScene.js',
+  'src/scenes/endingScene.js',
   'src/main.js',
 ];
 

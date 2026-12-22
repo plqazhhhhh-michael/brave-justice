@@ -327,6 +327,7 @@ export class BattleScene {
       const fleeChance = Math.max(0.35, Math.min(0.88, 0.55 + (pAgi - eAgi) * 0.006));
       if (Math.random() < fleeChance) {
         this._pushLog('魔族小隊俐落撤退，成功脫離戰鬥！');
+        this.app.audio?.playSfx('flee');
         this.actionQueue = [];
         this.phase = 'escaped';
         return;
@@ -380,6 +381,17 @@ export class BattleScene {
         : this._getEnemyCenter(this.enemies.indexOf(target))
       : { x: STAGE_RECT.x + STAGE_RECT.w / 2, y: STAGE_RECT.y + 140 };
     this.vfx = { sx: src.x, sy: src.y, tx: dst.x, ty: dst.y, kind, progress: 0 };
+    const sfxMap = {
+      fire: 'magic_fire',
+      ice: 'magic_ice',
+      thunder: 'magic_thunder',
+      dark: 'magic_dark',
+      light: 'magic_light',
+      heal: 'heal',
+      buff: 'blessing',
+      phys: 'slash',
+    };
+    this.app.audio?.playSfx(sfxMap[kind] || 'slash');
   }
 
   _dealDamageToTarget(attacker, target, dmg, options = {}) {
@@ -404,6 +416,7 @@ export class BattleScene {
     const pos = target.side === 'player' ? this._getPlayerCenter(target.idx) : this._getEnemyCenter(this.enemies.indexOf(target));
     const tag = isCrit ? `CRIT ${finalDmg}!` : elemMult > 1.05 ? `WEAK ${finalDmg}` : `${finalDmg}`;
     const col = isCrit ? '#ffe84d' : elemMult > 1.05 ? '#ff944d' : target.side === 'player' ? '#ff6b7a' : '#ffffff';
+    if (isCrit) this.app.audio?.playSfx('crit');
     this._spawnFloatText(pos.x, pos.y - 12, tag, col, isCrit);
     return finalDmg;
   }
@@ -547,6 +560,7 @@ export class BattleScene {
       actor.buffs.atkMod = 1.2;
       actor.buffs.matkMod = 1.2;
       this._launchVfx(actor, actor, 'light');
+      this.app.audio?.playBgm('final_boss', 1.12);
       this._pushLog(`★ ${actor.name} 解放【${sk.name}】！力量暴漲並獲得每回合二動！`);
       return;
     }
@@ -783,6 +797,13 @@ export class BattleScene {
     if (!anyEnemyAlive) {
       this.actionQueue = [];
       this.victorySummary = settleBattleVictory(state, this.stage, this.enemies, this.isBoss);
+      this.app.audio?.playSfx(
+        this.victorySummary.masters?.length > 0
+          ? 'master'
+          : this.victorySummary.levelUps?.length > 0
+          ? 'levelup'
+          : 'victory'
+      );
       if (this.isBoss) {
         const boss = this.enemies[0];
         this.bossClearedName = boss.name;
@@ -810,6 +831,7 @@ export class BattleScene {
 
     if (!anyPlayerAlive) {
       this.actionQueue = [];
+      this.app.audio?.playSfx('wipeout');
       this.wipeoutSummary = applyDqWipeoutPenalty(state);
       writeSave(state, { type: 'church', stageId: state.unlockedStage, floor: 1 });
       this.app.refreshSavePreview();
@@ -874,7 +896,8 @@ export class BattleScene {
 
     if (this.phase === 'victory') {
       if (key === 'CONFIRM' || key === 'CANCEL') {
-        this.app.returnFromBattle({ outcome: 'victory', isBoss: this.isBoss, stageId: this.stage.id });
+        const isTrueBoss = Boolean(this.enemies[0]?.isTrueBoss);
+        this.app.returnFromBattle({ outcome: 'victory', isBoss: this.isBoss, stageId: this.stage.id, isTrueBoss });
       }
       return;
     }

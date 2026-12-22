@@ -96,6 +96,14 @@ export const ASSET_MANIFEST = {
   'enemy:superstar': './assets/images/enemies/superstar.webp',
   'enemy:paladin': './assets/images/enemies/paladin.webp',
   'enemy:assassin': './assets/images/enemies/assassin.webp',
+
+  // G. 第六階段三套 SFC 8 FPS 破關動畫專用分鏡插畫（Google Flow）
+  ending_a_march: './assets/images/endings/ending_a_march.webp',
+  ending_a_throne: './assets/images/endings/ending_a_throne.webp',
+  ending_b_truth: './assets/images/endings/ending_b_truth.webp',
+  ending_b_rebuilt: './assets/images/endings/ending_b_rebuilt.webp',
+  ending_c_tavern_party: './assets/images/endings/ending_c_tavern_party.webp',
+  ending_c_teatime: './assets/images/endings/ending_c_teatime.webp',
 };
 
 const imageCache = new Map();

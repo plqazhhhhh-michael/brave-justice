@@ -107,6 +107,12 @@ body {
   color: #a49bc4;
 }
 
+.bezel-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .bezel-chip {
   appearance: none;
   border: 1px solid #443d66;

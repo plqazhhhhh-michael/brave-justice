@@ -65,6 +65,9 @@ export class InspectorScene {
       { id: 'phase2_master', label: '★測試檔：滿MASTER（測轉生/隱藏職）' },
       { id: 'test_battle_3v3', label: '⚔ 直接試玩：第1關 3v3 正統DQ戰鬥' },
       { id: 'test_battle_boss6', label: '👑 直接試玩：第6關王都最終 Boss 房' },
+      { id: 'preview_ending_a', label: '🎬 預覽結局A：第一輪一般結局 (8FPS)' },
+      { id: 'preview_ending_b', label: '🌅 預覽結局B：隱藏真結局翻轉 (8FPS)' },
+      { id: 'preview_ending_c', label: '⚡ 預覽結局C：二輪NG+爆笑破關 (8FPS)' },
       { id: 'save_ngplus', label: '模擬破關→二輪 NG+（保留主角）' },
       { id: 'toggle_true_end', label: '切換真結局標題彩蛋（晴朗綠地）' },
       { id: 'wipe_save', label: '清除目前存檔紀錄' },
@@ -265,6 +268,22 @@ export class InspectorScene {
       );
       this.app.gameState = state;
       this.app.startBattle({ stage: STAGES[5], isBoss: true });
+    } else if (actionId === 'preview_ending_a' || actionId === 'preview_ending_b' || actionId === 'preview_ending_c') {
+      const state = loadSave() || createNewGameState();
+      state.unlockedStage = 6;
+      const hero = state.party[0];
+      if (hero.level < 38) {
+        hero.level = 42;
+        hero.jobId = actionId === 'preview_ending_a' ? 'destroyer_fiend' : 'lord_of_demon_realm';
+        hero.reincarnated = actionId !== 'preview_ending_a';
+        hero.equipment.weapon = 'wpn_legend_overlord';
+        hero.baseStats = { maxHp: 460, maxMp: 220, str: 92, vit: 78, int: 88, mnd: 74, agi: 68, luk: 52 };
+        hero.hp = 460;
+        hero.mp = 220;
+      }
+      this.app.gameState = state;
+      const type = actionId === 'preview_ending_a' ? 'normal' : actionId === 'preview_ending_b' ? 'true' : 'ngplus';
+      this.app.startEnding(type, { previewMode: true });
     } else if (actionId === 'save_ngplus') {
       const completed = loadSave() || createNewGameState();
       const hero = completed.party[0];
