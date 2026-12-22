@@ -131,10 +131,10 @@ export class BattleScene {
 
   _getEnemyCenter(idx) {
     if (this.isBoss || this.enemies.length === 1) {
-      return { x: STAGE_RECT.x + STAGE_RECT.w / 2, y: STAGE_RECT.y + 138 };
+      return { x: STAGE_RECT.x + STAGE_RECT.w / 2, y: STAGE_RECT.y + 148 };
     }
-    const xs = [STAGE_RECT.x + 68, STAGE_RECT.x + 170, STAGE_RECT.x + 272];
-    return { x: xs[idx] || STAGE_RECT.x + 170, y: STAGE_RECT.y + 148 };
+    const xs = [STAGE_RECT.x + 62, STAGE_RECT.x + 170, STAGE_RECT.x + 278];
+    return { x: xs[idx] || STAGE_RECT.x + 170, y: STAGE_RECT.y + 128 };
   }
 
   _getPlayerCenter(idx) {
@@ -1142,7 +1142,7 @@ export class BattleScene {
       if (boss.hp > 0) {
         const c = this._getEnemyCenter(0);
         const sx = boss.shakeTimer > 0 ? Math.round(Math.sin(boss.shakeTimer * 48) * 5) : 0;
-        drawBossSprite(ctx, boss.id, c.x, c.y + 18, 128, t, {
+        drawBossSprite(ctx, boss.id, c.x, c.y + 12, 166, t, {
           hitFlash: boss.hitFlash > 0,
           shakeX: sx,
           phase2: boss.phase2,
@@ -1168,7 +1168,7 @@ export class BattleScene {
         if (e.hp <= 0) return;
         const c = this._getEnemyCenter(idx);
         const sx = e.shakeTimer > 0 ? Math.round(Math.sin(e.shakeTimer * 48) * 4) : 0;
-        drawEnemySprite(ctx, e.id, c.x, c.y, 78, t, {
+        drawEnemySprite(ctx, e.id, c.x, c.y, 106, t, {
           hitFlash: e.hitFlash > 0,
           shakeX: sx,
         });
@@ -1177,14 +1177,16 @@ export class BattleScene {
         const isTargeted = this.phase === 'cmd_target_enemy' && this.targetCursor === idx;
         if (isTargeted) {
           const bob = Math.round(Math.sin(t * 10) * 3);
-          drawPixelText(ctx, '▼', c.x, c.y - 68 + bob, { size: 15, color: '#ffe84d', align: 'center' });
+          drawPixelText(ctx, '▼', c.x, c.y - 72 + bob, { size: 15, color: '#ffe84d', align: 'center' });
         }
-        drawPixelText(ctx, e.name.slice(0, 6), c.x, c.y + 42, {
+        ctx.fillStyle = isTargeted ? 'rgba(54, 42, 14, 0.85)' : 'rgba(8, 10, 22, 0.72)';
+        ctx.fillRect(c.x - 42, c.y + 52, 84, 16);
+        drawPixelText(ctx, e.name.slice(0, 6), c.x, c.y + 54, {
           size: 11,
           color: isTargeted ? '#ffe878' : '#f0f5ff',
           align: 'center',
         });
-        this._drawHpBar(ctx, c.x - 32, c.y + 57, 64, 5, e.hp / Math.max(1, e.maxHp), '#ff5c72');
+        this._drawHpBar(ctx, c.x - 34, c.y + 71, 68, 5, e.hp / Math.max(1, e.maxHp), '#ff5c72');
       });
     }
 

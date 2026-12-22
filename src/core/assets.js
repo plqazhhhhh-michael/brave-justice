@@ -49,6 +49,53 @@ export const ASSET_MANIFEST = {
   'portrait:demon_dragon_knight': './assets/images/portraits/demon_dragon_knight.webp',
   'portrait:netherworld_sage': './assets/images/portraits/netherworld_sage.webp',
   'portrait:abyssal_paladin': './assets/images/portraits/abyssal_paladin.webp',
+
+  // D. 6 間專屬固定 Boss 房背景（Google Flow SFC 16-bit）
+  'boss_room:1': './assets/images/boss_rooms/boss_room_1.webp',
+  'boss_room:2': './assets/images/boss_rooms/boss_room_2.webp',
+  'boss_room:3': './assets/images/boss_rooms/boss_room_3.webp',
+  'boss_room:4': './assets/images/boss_rooms/boss_room_4.webp',
+  'boss_room:5': './assets/images/boss_rooms/boss_room_5.webp',
+  'boss_room:6': './assets/images/boss_rooms/boss_room_6.webp',
+
+  // E. 7 位大型固定人類 Boss 正面立繪（含傳說勇者／隱藏初代勇者）
+  'boss:boss_stage_1': './assets/images/bosses/boss_stage_1.webp',
+  'boss:boss_stage_2': './assets/images/bosses/boss_stage_2.webp',
+  'boss:boss_stage_3': './assets/images/bosses/boss_stage_3.webp',
+  'boss:boss_stage_4': './assets/images/bosses/boss_stage_4.webp',
+  'boss:boss_stage_5': './assets/images/bosses/boss_stage_5.webp',
+  'boss:boss_legendary_hero': './assets/images/bosses/boss_legendary_hero.webp',
+  'boss:boss_first_hero': './assets/images/bosses/boss_first_hero.webp',
+
+  // F. 28 種人類敵方職業正面點陣立繪（下級 10／中級 10／上級 8）
+  'enemy:freelancer': './assets/images/enemies/freelancer.webp',
+  'enemy:warrior': './assets/images/enemies/warrior.webp',
+  'enemy:monk': './assets/images/enemies/monk.webp',
+  'enemy:thief': './assets/images/enemies/thief.webp',
+  'enemy:archer': './assets/images/enemies/archer.webp',
+  'enemy:black_mage': './assets/images/enemies/black_mage.webp',
+  'enemy:white_mage': './assets/images/enemies/white_mage.webp',
+  'enemy:merchant': './assets/images/enemies/merchant.webp',
+  'enemy:gadabout': './assets/images/enemies/gadabout.webp',
+  'enemy:bard': './assets/images/enemies/bard.webp',
+  'enemy:knight': './assets/images/enemies/knight.webp',
+  'enemy:berserker': './assets/images/enemies/berserker.webp',
+  'enemy:red_mage': './assets/images/enemies/red_mage.webp',
+  'enemy:pirate': './assets/images/enemies/pirate.webp',
+  'enemy:ninja': './assets/images/enemies/ninja.webp',
+  'enemy:beastmaster': './assets/images/enemies/beastmaster.webp',
+  'enemy:time_mage': './assets/images/enemies/time_mage.webp',
+  'enemy:geomancer': './assets/images/enemies/geomancer.webp',
+  'enemy:blue_mage': './assets/images/enemies/blue_mage.webp',
+  'enemy:chemist': './assets/images/enemies/chemist.webp',
+  'enemy:dragoon': './assets/images/enemies/dragoon.webp',
+  'enemy:samurai': './assets/images/enemies/samurai.webp',
+  'enemy:dark_knight': './assets/images/enemies/dark_knight.webp',
+  'enemy:summoner': './assets/images/enemies/summoner.webp',
+  'enemy:sage': './assets/images/enemies/sage.webp',
+  'enemy:superstar': './assets/images/enemies/superstar.webp',
+  'enemy:paladin': './assets/images/enemies/paladin.webp',
+  'enemy:assassin': './assets/images/enemies/assassin.webp',
 };
 
 const imageCache = new Map();

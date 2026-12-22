@@ -60,11 +60,18 @@ export function drawEnemySprite(ctx, enemyId, cx, cy, size = 76, t = 0, options 
 
   const img = getAsset(`enemy:${enemyId}`);
   if (img) {
-    drawContainImage(ctx, img, rx, ry, size, size);
+    // 腳下接地接觸陰影，讓立繪自然站立在迷宮地板上
+    ctx.fillStyle = 'rgba(5, 6, 16, 0.48)';
+    ctx.beginPath();
+    ctx.ellipse(cx + shakeX, ry + size - 6, size * 0.31, size * 0.075, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
     if (hitFlash) {
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fillRect(rx, ry, size, size);
+      ctx.filter = 'brightness(2.8) contrast(1.2)';
     }
+    drawContainImage(ctx, img, rx, ry, size, size);
+    ctx.restore();
     ctx.restore();
     return;
   }
@@ -211,11 +218,29 @@ export function drawBossSprite(ctx, bossId, cx, cy, size = 122, t = 0, options =
 
   const img = getAsset(`boss:${bossId}`);
   if (img) {
-    drawContainImage(ctx, img, rx, ry, size, size);
-    if (hitFlash) {
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fillRect(rx, ry, size, size);
+    const st = BOSS_STYLES[bossId] || BOSS_STYLES.boss_stage_1;
+    // Boss 二階段覺醒／蓄力光環保留於真實立繪背後，提升壓迫感
+    if (phase2 || charging) {
+      const pulse = 0.25 + 0.2 * Math.sin(t * (charging ? 14 : 6));
+      ctx.fillStyle = charging ? 'rgba(255, 240, 120, 0.5)' : st.aura;
+      ctx.globalAlpha = charging ? 0.52 : pulse;
+      ctx.beginPath();
+      ctx.arc(cx + shakeX, cy, size * (phase2 ? 0.48 : 0.44), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
     }
+    // 腳下霸氣接觸陰影
+    ctx.fillStyle = 'rgba(5, 4, 12, 0.56)';
+    ctx.beginPath();
+    ctx.ellipse(cx + shakeX, ry + size - 7, size * 0.34, size * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    if (hitFlash) {
+      ctx.filter = 'brightness(2.8) contrast(1.2)';
+    }
+    drawContainImage(ctx, img, rx, ry, size, size);
+    ctx.restore();
     ctx.restore();
     return;
   }

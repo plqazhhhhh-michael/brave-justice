@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 零相依打包腳本：將模組化原始碼與全 34 張 SFC 16-bit 最佳化圖片組裝為單檔離線可執行的 HTML（供手機直接點開試玩）
+// 零相依打包腳本：將模組化原始碼與全 75 張 SFC 16-bit 最佳化圖片組裝為單檔離線可執行的 HTML（供手機直接點開試玩）
 
 import fs from 'node:fs';
 import path from 'node:path';
