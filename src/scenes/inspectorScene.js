@@ -63,6 +63,8 @@ export class InspectorScene {
       { id: 'save_church', label: '建立開局存檔（暗黑聖堂）' },
       { id: 'phase2_midgame', label: '★測試檔：第3關＋3000G（測酒館/商店）' },
       { id: 'phase2_master', label: '★測試檔：滿MASTER（測轉生/隱藏職）' },
+      { id: 'test_battle_3v3', label: '⚔ 直接試玩：第1關 3v3 正統DQ戰鬥' },
+      { id: 'test_battle_boss6', label: '👑 直接試玩：第6關王都最終 Boss 房' },
       { id: 'save_ngplus', label: '模擬破關→二輪 NG+（保留主角）' },
       { id: 'toggle_true_end', label: '切換真結局標題彩蛋（晴朗綠地）' },
       { id: 'wipe_save', label: '清除目前存檔紀錄' },
@@ -159,6 +161,110 @@ export class InspectorScene {
       writeSave(state, { type: 'church', stageId: 6, floor: 1 });
       this.app.refreshSavePreview();
       this.statusBanner = '已建立滿MASTER檔！進暗黑聖堂測轉生與繼承技';
+    } else if (actionId === 'test_battle_3v3') {
+      const state = loadSave() || createNewGameState();
+      if (state.party.length < 3) {
+        state.party.push(
+          {
+            uid: 'ally_demo_1',
+            name: '巴爾斯',
+            isProtagonist: false,
+            level: 4,
+            exp: 0,
+            jobId: 'skeleton_soldier',
+            jobJp: { skeleton_soldier: 60 },
+            masteredJobs: [],
+            inheritedSkills: [null, null],
+            reincarnated: false,
+            masterStatBonuses: { hp: 0, mp: 0, str: 0, vit: 0, int: 0, mnd: 0, agi: 0, luk: 0 },
+            baseStats: { maxHp: 68, maxMp: 22, str: 16, vit: 15, int: 9, mnd: 10, agi: 11, luk: 9 },
+            hp: 68,
+            mp: 22,
+            ailments: [],
+            equipment: { weapon: 'wpn_sword_1', armor: 'arm_heavy_1', accessory: null },
+          },
+          {
+            uid: 'ally_demo_2',
+            name: '莉莉娜',
+            isProtagonist: false,
+            level: 4,
+            exp: 0,
+            jobId: 'imp',
+            jobJp: { imp: 60 },
+            masteredJobs: [],
+            inheritedSkills: [null, null],
+            reincarnated: false,
+            masterStatBonuses: { hp: 0, mp: 0, str: 0, vit: 0, int: 0, mnd: 0, agi: 0, luk: 0 },
+            baseStats: { maxHp: 52, maxMp: 36, str: 9, vit: 9, int: 18, mnd: 13, agi: 14, luk: 12 },
+            hp: 52,
+            mp: 36,
+            ailments: [],
+            equipment: { weapon: 'wpn_staff_1', armor: 'arm_robe_1', accessory: null },
+          }
+        );
+      }
+      this.app.gameState = state;
+      this.app.enterDungeon(1, 1, false);
+      const d = this.app.scenes.dungeon;
+      this.app.startBattle({
+        stage: STAGES[0],
+        isBoss: false,
+        dungeonBg: { stage: d.stage, floor: d.floor, player: { ...d.player } },
+      });
+    } else if (actionId === 'test_battle_boss6') {
+      const state = createNewGameState();
+      state.unlockedStage = 6;
+      state.gold = 9500;
+      const hero = state.party[0];
+      hero.level = 42;
+      hero.jobId = 'lord_of_demon_realm';
+      hero.reincarnated = true;
+      hero.reincarnatedPath = 'physical';
+      hero.masteredJobs = ['demon_heir', 'demon_blade', 'destroyer_fiend', 'abyssal_warlock', 'void_archfiend', 'lord_of_demon_realm'];
+      hero.equipment = { weapon: 'wpn_legend_overlord', armor: 'arm_legend_heir', accessory: 'acc_6_emblem' };
+      hero.baseStats = { maxHp: 460, maxMp: 220, str: 92, vit: 78, int: 88, mnd: 74, agi: 68, luk: 52 };
+      hero.hp = 540;
+      hero.mp = 260;
+      state.party.push(
+        {
+          uid: 'ally_boss_1',
+          name: '黑曜皇',
+          isProtagonist: false,
+          level: 40,
+          exp: 0,
+          jobId: 'demon_dragon_knight',
+          jobJp: { demon_dragon_knight: 450 },
+          masteredJobs: ['demon_dragon_knight'],
+          inheritedSkills: [null, null],
+          reincarnated: false,
+          masterStatBonuses: { hp: 20, mp: 12, str: 6, vit: 0, int: 6, mnd: 0, agi: 0, luk: 0 },
+          baseStats: { maxHp: 410, maxMp: 140, str: 84, vit: 70, int: 62, mnd: 54, agi: 60, luk: 40 },
+          hp: 430,
+          mp: 152,
+          ailments: [],
+          equipment: { weapon: 'wpn_legend_dragon', armor: 'arm_legend_dragon', accessory: 'acc_6_crown' },
+        },
+        {
+          uid: 'ally_boss_2',
+          name: '幽蘭賢',
+          isProtagonist: false,
+          level: 40,
+          exp: 0,
+          jobId: 'netherworld_sage',
+          jobJp: { netherworld_sage: 450 },
+          masteredJobs: ['netherworld_sage'],
+          inheritedSkills: [null, null],
+          reincarnated: false,
+          masterStatBonuses: { hp: 0, mp: 24, str: 0, vit: 0, int: 6, mnd: 6, agi: 0, luk: 0 },
+          baseStats: { maxHp: 340, maxMp: 230, str: 42, vit: 52, int: 86, mnd: 84, agi: 58, luk: 44 },
+          hp: 340,
+          mp: 254,
+          ailments: [],
+          equipment: { weapon: 'wpn_legend_tome', armor: 'arm_legend_oracle', accessory: 'acc_6_core' },
+        }
+      );
+      this.app.gameState = state;
+      this.app.startBattle({ stage: STAGES[5], isBoss: true });
     } else if (actionId === 'save_ngplus') {
       const completed = loadSave() || createNewGameState();
       const hero = completed.party[0];
@@ -231,10 +337,15 @@ export class InspectorScene {
       bold: false,
     });
 
-    drawSfcWindow(ctx, 10, 162, 340, 270);
+    drawSfcWindow(ctx, 10, 162, 340, 278);
     const cur = this.cursors[0];
-    this.saveActions.forEach((act, idx) => {
-      const y = 180 + idx * 41;
+    const winSize = 6;
+    const start = Math.max(0, Math.min(cur - 2, Math.max(0, this.saveActions.length - winSize)));
+    for (let i = 0; i < winSize; i++) {
+      const idx = start + i;
+      if (idx >= this.saveActions.length) break;
+      const act = this.saveActions[idx];
+      const y = 178 + i * 42;
       const sel = idx === cur;
       if (sel) {
         ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
@@ -246,7 +357,7 @@ export class InspectorScene {
         color: sel ? '#fff2a6' : '#e6ecff',
         bold: sel,
       });
-    });
+    }
 
     drawYellowTemptButton(ctx, 56, 452, 248, 42, '黃底誘惑按鈕預覽：下一層 / 我要回去', true);
   }

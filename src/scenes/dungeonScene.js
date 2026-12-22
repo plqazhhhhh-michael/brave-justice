@@ -152,8 +152,16 @@ export class DungeonScene {
       this.anim.swirlProgress += dt / 0.55;
       if (this.anim.swirlProgress >= 1) {
         this.anim.swirlProgress = 0;
-        this.encounterCursor = 0;
-        this.mode = 'encounter_preview';
+        this.mode = 'explore';
+        this.app.startBattle({
+          stage: this.stage,
+          isBoss: false,
+          dungeonBg: {
+            stage: this.stage,
+            floor: this.floor,
+            player: { ...this.player },
+          },
+        });
       }
     }
   }
@@ -862,8 +870,11 @@ export class DungeonScene {
 
     if (this.mode === 'boss_blessing') {
       if (key === 'CONFIRM' || key === 'CANCEL') {
-        this.bossPreviewCursor = 0;
-        this.mode = 'boss_preview';
+        this.mode = 'explore';
+        this.app.startBattle({
+          stage: this.stage,
+          isBoss: true,
+        });
       }
       return;
     }

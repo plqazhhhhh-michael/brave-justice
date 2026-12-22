@@ -11,6 +11,7 @@ import { TavernScene } from './scenes/tavernScene.js';
 import { ShopScene } from './scenes/shopScene.js';
 import { ChurchScene } from './scenes/churchScene.js';
 import { DungeonScene } from './scenes/dungeonScene.js';
+import { BattleScene } from './scenes/battleScene.js';
 
 class BraveJusticeApp {
   constructor() {
@@ -32,6 +33,7 @@ class BraveJusticeApp {
       shop: new ShopScene(this),
       church: new ChurchScene(this),
       dungeon: new DungeonScene(this),
+      battle: new BattleScene(this),
     };
     this.activeScene = null;
 
@@ -106,6 +108,38 @@ class BraveJusticeApp {
     if (!dungeon) return;
     dungeon.enterStage(stageId, floorNum, fromStairsSave);
     this.activeScene = dungeon;
+  }
+
+  startBattle(config) {
+    const battle = this.scenes.battle;
+    if (!battle) return;
+    battle.startBattle(config);
+    this.activeScene = battle;
+  }
+
+  returnFromBattle({ outcome, isBoss, stageId }) {
+    if (outcome === 'wipeout') {
+      this.setScene('church');
+      this.scenes.church.msg = '大祭司：「魔神已喚回你們的靈魂，重整旗鼓吧！」';
+      return;
+    }
+    if (isBoss && outcome === 'victory') {
+      this.setScene('town');
+      this.scenes.town.banner =
+        stageId < 6
+          ? `凱旋歸來！第${stageId + 1}大關傳送門已點亮解鎖！`
+          : '★ 恭喜擊破王都最終勇者！魔族的復仇圓滿達成！';
+      return;
+    }
+    // 一般戰勝或逃跑：無縫切回原迷宮座標繼續探索
+    const dungeon = this.scenes.dungeon;
+    if (dungeon && dungeon.floor) {
+      dungeon.mode = 'explore';
+      dungeon.anim.swirlProgress = 0;
+      this.activeScene = dungeon;
+    } else {
+      this.setScene('town');
+    }
   }
 
   startNewGame() {
