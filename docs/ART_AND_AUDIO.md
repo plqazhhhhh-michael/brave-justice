@@ -74,9 +74,9 @@
 
 ---
 
-## 五、16-bit SFC 復古音樂與音效規劃（Web Audio 合成器）
+## 五、16-bit SFC Sony SPC700 / S-DSP 復古晶片音樂與音效（已定案升級）
 
-採用 Web Audio API 即時合成 16-bit 復古 RPG 音色（無需龐大外部音檔，手機開啟即播，**首次觸控螢幕自動解鎖 iOS 音訊**，並於畫面角落附靜音開關）：
+經實測對比後定案：採用專案自建之 **8 聲道 Sony SPC700 / S-DSP（32 kHz、4-bit BRR 極短循環波表、單樣本跨八度拉音高、高斯低通與 8-tap FIR 硬體回音）復古晶片合成引擎**，產出 100% 致敬《DQ V／VI》×《FF V／VI》超任卡匣電子質感的 **14 首零接縫循環 BGM**（`assets/audio/bgm/*.mp3`）與 **27 種零延遲複音晶片音效 SFX**（`assets/audio/sfx/*.mp3`），並由 Web Audio `AudioBufferSourceNode` 在手機端首次觸控解鎖播放（右上角附 `♪ ON/OFF` 靜音鈕，離線單檔模式自動退回內建即時波形備援）：
 
 ### 1. 場景 BGM 曲風清單
 | 場景 | 曲風氛圍 |
