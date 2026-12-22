@@ -46,13 +46,13 @@ body {
   justify-content: center;
 }
 
-/* 掌機外殼：手機滿版、桌機維持直向掌機比例 */
+/* 掌機外殼：以 iPhone 16 標準解析度（393×852 pt / 1179×2556 px @3x）為基準 */
 .handheld-shell {
   width: 100%;
-  max-width: 440px;
+  max-width: 393px;
   height: 100%;
   height: 100dvh;
-  max-height: 920px;
+  max-height: 852px;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, var(--shell-bg-top) 0%, var(--shell-bg-bot) 100%);
@@ -62,20 +62,21 @@ body {
   position: relative;
 }
 
-@media (min-width: 500px) {
+@media (min-width: 480px) {
   .handheld-shell {
-    height: min(94dvh, 840px);
-    border-radius: 26px;
+    width: 393px;
+    height: min(95dvh, 852px);
+    border-radius: 34px;
     border: 2px solid #444a5e;
     overflow: hidden;
   }
 }
 
-/* ===== 上方約 2/3：主遊戲畫面區 ===== */
+/* ===== 上方約 2/3：主遊戲畫面區（極窄邊框最大化 iPhone 16 畫面面積） ===== */
 .screen-bay {
   flex: 2 1 0;
   min-height: 0;
-  padding: 8px 10px 6px;
+  padding: 4px 5px 4px;
   display: flex;
   flex-direction: column;
 }
@@ -84,10 +85,10 @@ body {
   flex: 1;
   min-height: 0;
   background: var(--bezel-bg);
-  border-radius: 14px;
+  border-radius: 12px;
   border: 2px solid var(--bezel-edge);
   box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
-  padding: 5px 8px 8px;
+  padding: 4px 4px 5px;
   display: flex;
   flex-direction: column;
 }
@@ -96,7 +97,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px 4px;
+  padding: 0 4px 3px;
   flex-shrink: 0;
 }
 

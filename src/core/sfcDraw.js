@@ -2,7 +2,7 @@
 
 export const SCREEN_W = 240;
 export const SCREEN_H = 270;
-export const RENDER_SCALE = 3; // 3x Retina 內部畫布（720×810）：像素圖保持 16-bit 塊感，繁體中文字 100% 銳利清晰
+export const RENDER_SCALE = 5; // 以 iPhone 16 標準（393×852 pt / 1179×2556 px @3x）打造 1200×1350 整數 5x 超採樣畫布：點陣無縫、繁體中文字超銳利
 
 export function drawSfcWindow(ctx, x, y, w, h, options = {}) {
   const {
@@ -59,16 +59,20 @@ export function drawPixelText(ctx, text, x, y, options = {}) {
   } = options;
 
   ctx.save();
-  ctx.font = `${bold ? 'bold ' : ''}${size}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace`;
+  // iPhone 16 (iOS) 優先使用 PingFang TC 600/700 字重，確保 8~11 單位繁體中文筆畫清晰不發虛
+  const weight = bold ? '700' : '600';
+  ctx.font = `${weight} ${size}px "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'top';
 
+  const rx = Math.round(x);
+  const ry = Math.round(y);
   if (shadow) {
     ctx.fillStyle = shadow;
-    ctx.fillText(text, Math.round(x) + 1, Math.round(y) + 1);
+    ctx.fillText(text, rx + 0.8, ry + 0.8);
   }
   ctx.fillStyle = color;
-  ctx.fillText(text, Math.round(x), Math.round(y));
+  ctx.fillText(text, rx, ry);
   ctx.restore();
 }
 
