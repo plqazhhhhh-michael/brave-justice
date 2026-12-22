@@ -50,4 +50,4 @@
 
 ## 🚀 第七階段：實機驗收與發布上線（QA & Release）
 - [x] **7.1 iPhone 實機整合測試與數值調優**：完成 iPhone 16（`393×852`）直向 `3/4` 主畫面＋`1/4` 操作列、開機前 iOS PWA 安裝說明頁、全 81 張 SFC 16-bit 美術圖檔與 14 首 BGM＋27 種 SPC700 音效整合驗收（零 console 錯誤、零 404）。
-- [x] **7.2 GitHub Pages 部署發布**：正式上線至 `https://plqazhhhhh-michael.github.io/brave-justice/`，完整配置 `manifest.json` 與 `apple-touch-icon.png`，支援 iPhone Safari「加入主畫面」全螢幕 PWA 體驗。
+- [x] **7.2 Cloudflare 正式部署發布**：程式碼託管於 GitHub `main`，網頁正式發布於 Cloudflare（`https://brave-justice.plqaz.workers.dev`），完整配置 `manifest.json` 與 `apple-touch-icon.png`，支援 iPhone Safari「加入主畫面」全螢幕 PWA 體驗，每次更新自動同步 GitHub 並執行 `cf deploy` 發布。

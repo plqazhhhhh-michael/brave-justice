@@ -13,9 +13,7 @@ trigger: always_on
      ```
    * 確認工作區與 `origin/main` 完全同步；若雲端有新進度，必須先完整拉取合併後才可動工，禁止基於舊版覆蓋。
 
-2. **完成操作後（必自動推送雲端）**：
+2. **完成操作後（必自動推送 GitHub 並同步發布至 Cloudflare）**：
    * 每完成任何程式碼修改、美術／音樂素材生成、文件更新或單一開發階段後，務必驗證打包無誤並自動執行：
-     ```bash
-     git add -A && git commit -m "<清楚的提交說明>" && git push origin main
-     ```
-   * 確保本機與 GitHub `plqazhhhhh-michael/brave-justice` 的 `main` 分支隨時 100% 一致，讓作者切換回手機端或另一台裝置時可立刻看到最新成果並驗收。
+     1. 推送同步至 GitHub `plqazhhhhh-michael/brave-justice` 的 `main` 分支，確保本機與雲端隨時 100% 一致。
+     2. 執行 `node scripts/build-web.mjs && cf deploy ./dist/web` 自動更新發布至 Cloudflare 正式網址 `https://brave-justice.plqaz.workers.dev`，讓作者用手機或另一台裝置可立刻開玩驗收。
