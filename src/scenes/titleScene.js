@@ -1,6 +1,6 @@
 // SFC 16-bit 標題畫面：DQ 風格寬圓粗體 POP「Brave Justice」LOGO ＋「魔王？不！我才是勇者！」副標 ＋ 共用存檔檢出
 
-import { SCREEN_W, SCREEN_H, drawSfcWindow, drawPixelText, drawDitherBand } from '../core/sfcDraw.js';
+import { SCREEN_W, SCREEN_H, RENDER_SCALE, drawSfcWindow, drawPixelText, drawDitherBand } from '../core/sfcDraw.js';
 import { formatSaveSummary } from '../core/save.js';
 
 export class TitleScene {
@@ -202,52 +202,54 @@ export class TitleScene {
     }
   }
 
-  // DQ 風格寬圓粗體 POP 英文主標「Brave Justice」
+  // DQ 風格寬圓粗體 POP 英文主標「Brave Justice」（切回 1:1 實體像素繪製，根治 iOS 縮放模糊）
   _drawPopTitleLogo(ctx, t) {
-    const cx = SCREEN_W / 2;
+    const S = RENDER_SCALE;
+    const cx = (SCREEN_W / 2) * S;
     const pulse = Math.sin(t * 2.5) * 1;
 
     ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     // 寬圓粗體 POP 感（水平微拉伸 1.12 倍＋厚圓角描邊）
-    ctx.translate(cx, 44 + pulse * 0.4);
+    ctx.translate(cx, (44 + pulse * 0.4) * S);
     ctx.scale(1.12, 1.0);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    ctx.font = '900 24px "Arial Rounded MT Bold", "Trebuchet MS", "Noto Sans TC", sans-serif';
+    ctx.font = `900 ${24 * S}px "Arial Rounded MT Bold", "Trebuchet MS", "PingFang TC", sans-serif`;
 
     // 第一層：厚重立體底影
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 7 * S;
     ctx.strokeStyle = '#160921';
-    ctx.strokeText('Brave', 0, -10 + 3);
-    ctx.strokeText('Justice', 0, 16 + 3);
+    ctx.strokeText('Brave', 0, (-10 + 3) * S);
+    ctx.strokeText('Justice', 0, (16 + 3) * S);
 
     // 第二層：DQ 標誌性深藍白外框
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5 * S;
     ctx.strokeStyle = '#1d2d6b';
-    ctx.strokeText('Brave', 0, -10);
-    ctx.strokeText('Justice', 0, 16);
+    ctx.strokeText('Brave', 0, -10 * S);
+    ctx.strokeText('Justice', 0, 16 * S);
 
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.5 * S;
     ctx.strokeStyle = '#fff5d1';
-    ctx.strokeText('Brave', 0, -10);
-    ctx.strokeText('Justice', 0, 16);
+    ctx.strokeText('Brave', 0, -10 * S);
+    ctx.strokeText('Justice', 0, 16 * S);
 
     // 第三層：SFC 烈焰金橘 POP 漸層填色
-    const gradTop = ctx.createLinearGradient(0, -24, 0, 2);
+    const gradTop = ctx.createLinearGradient(0, -24 * S, 0, 2 * S);
     gradTop.addColorStop(0, '#fff7a8');
     gradTop.addColorStop(0.45, '#ffbe2e');
     gradTop.addColorStop(1, '#d94814');
     ctx.fillStyle = gradTop;
-    ctx.fillText('Brave', 0, -10);
+    ctx.fillText('Brave', 0, -10 * S);
 
-    const gradBot = ctx.createLinearGradient(0, 2, 0, 30);
+    const gradBot = ctx.createLinearGradient(0, 2 * S, 0, 30 * S);
     gradBot.addColorStop(0, '#ffffff');
     gradBot.addColorStop(0.4, '#ffd754');
     gradBot.addColorStop(1, '#e04f1a');
     ctx.fillStyle = gradBot;
-    ctx.fillText('Justice', 0, 16);
+    ctx.fillText('Justice', 0, 16 * S);
 
     ctx.restore();
 
@@ -313,7 +315,7 @@ export class TitleScene {
     });
 
     // 底部版權／階段提示列
-    drawPixelText(ctx, 'PHASE 2 BUILD｜十字鍵選擇・A確定', SCREEN_W / 2, 253, {
+    drawPixelText(ctx, 'PHASE 2 HD｜十字鍵選擇・A確定', SCREEN_W / 2, 253, {
       size: 9,
       color: '#a3b1d9',
       align: 'center',

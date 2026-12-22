@@ -59,17 +59,21 @@ export function drawPixelText(ctx, text, x, y, options = {}) {
   } = options;
 
   ctx.save();
-  // iPhone 16 (iOS) 優先使用 PingFang TC 600/700 字重，確保 8~11 單位繁體中文筆畫清晰不發虛
+  // 徹底根治 iOS WKWebView / Safari 在 ctx.scale 矩陣下以小字快取再拉伸導致模糊的 Bug：
+  // 切回 1:1 實體像素座標，直接以真實像素字級 (size * RENDER_SCALE) 向量繪製！
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const realSize = Math.round(size * RENDER_SCALE);
   const weight = bold ? '700' : '600';
-  ctx.font = `${weight} ${size}px "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`;
+  ctx.font = `${weight} ${realSize}px "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, sans-serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'top';
 
-  const rx = Math.round(x);
-  const ry = Math.round(y);
+  const rx = Math.round(x * RENDER_SCALE);
+  const ry = Math.round(y * RENDER_SCALE);
+  const shOff = Math.max(2, Math.round(RENDER_SCALE * 0.75));
   if (shadow) {
     ctx.fillStyle = shadow;
-    ctx.fillText(text, rx + 0.8, ry + 0.8);
+    ctx.fillText(text, rx + shOff, ry + shOff);
   }
   ctx.fillStyle = color;
   ctx.fillText(text, rx, ry);
