@@ -1,0 +1,23 @@
+{
+  "name": "Brave Justice — 魔王？不！我才是勇者！",
+  "short_name": "Brave Justice",
+  "description": "SFC 16-bit 風格手機直向第一人稱純 Roguelike 地牢迷宮 RPG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08070f",
+  "theme_color": "#0b0a14",
+  "icons": [
+    {
+      "src": "./assets/images/ui/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/images/ui/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

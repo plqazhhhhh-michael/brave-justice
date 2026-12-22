@@ -5,6 +5,7 @@ import { preloadAllAssets } from './core/assets.js';
 import { SoundEngine } from './core/audio.js';
 import { InputController } from './core/input.js';
 import { createNewGameState, createNewGamePlusState, loadSave, writeSave } from './core/save.js';
+import { InstallGuideScene } from './scenes/installGuideScene.js';
 import { TitleScene } from './scenes/titleScene.js';
 import { InspectorScene } from './scenes/inspectorScene.js';
 import { TownScene } from './scenes/townScene.js';
@@ -29,6 +30,7 @@ class BraveJusticeApp {
     this.gameState = null;
 
     this.scenes = {
+      install_guide: new InstallGuideScene(this),
       title: new TitleScene(this),
       inspector: new InspectorScene(this),
       town: new TownScene(this),
@@ -58,7 +60,11 @@ class BraveJusticeApp {
     });
 
     this.refreshSavePreview();
-    this.setScene('title');
+    // 若使用者已透過 iOS「加入主畫面」以 PWA 獨立全螢幕模式開啟，直接進標題；否則先顯示 iOS 安裝遊戲說明頁
+    const isStandalonePwa =
+      window.navigator?.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    this.setScene(isStandalonePwa ? 'title' : 'install_guide');
     this.lastTime = performance.now();
     this.elapsed = 0;
     requestAnimationFrame((ts) => this._loop(ts));
