@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Brave Justice — 魔王？不！我才是勇者！</title>
+  <meta name="description" content="SFC 16-bit 風格手機直向第一人稱純 Roguelike 地牢迷宮 RPG：Brave Justice — 魔王？不！我才是勇者！" />
+  <link rel="stylesheet" href="./styles/handheld.css" />
+</head>
+<body>
+  <main id="handheld-shell" class="handheld-shell" aria-label="Brave Justice 掌機介面">
+    <!-- 上方約 2/3：SFC 16-bit 主遊戲畫面區 -->
+    <section id="screen-bay" class="screen-bay" aria-label="主遊戲畫面">
+      <div class="screen-bezel">
+        <div class="bezel-header">
+          <span class="power-led" aria-hidden="true"></span>
+          <span class="bezel-brand">SUPER POCKET 16-BIT</span>
+          <button id="btn-crt" class="bezel-chip" type="button" aria-pressed="true" title="切換掃描線">CRT</button>
+        </div>
+        <div id="viewport-frame" class="viewport-frame crt-on">
+          <canvas id="game-canvas" width="240" height="270" aria-label="Brave Justice 遊戲畫面"></canvas>
+          <div id="screen-overlay" class="screen-overlay" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下方約 1/3：固定實體感操作面板（左大十字鍵、右取消與確定） -->
+    <section id="control-deck" class="control-deck" aria-label="掌機操作面板">
+      <!-- 左側：大十字鍵（D-Pad） -->
+      <div class="dpad-zone">
+        <div id="dpad" class="dpad" role="group" aria-label="方向十字鍵">
+          <button class="dpad-btn dpad-up" data-key="UP" type="button" aria-label="上">
+            <span class="dpad-arrow">▲</span>
+          </button>
+          <button class="dpad-btn dpad-down" data-key="DOWN" type="button" aria-label="下">
+            <span class="dpad-arrow">▼</span>
+          </button>
+          <button class="dpad-btn dpad-left" data-key="LEFT" type="button" aria-label="左">
+            <span class="dpad-arrow">◀</span>
+          </button>
+          <button class="dpad-btn dpad-right" data-key="RIGHT" type="button" aria-label="右">
+            <span class="dpad-arrow">▶</span>
+          </button>
+          <div class="dpad-center" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- 中間掌機裝飾揚聲孔與目前鍵盤提示 -->
+      <div class="deck-center" aria-hidden="true">
+        <div id="input-readout" class="input-readout">READY</div>
+        <div class="speaker-grille">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- 右側：「取消」與「確定」兩顆主按鍵 -->
+      <div class="action-zone" role="group" aria-label="動作按鍵">
+        <div class="action-cluster">
+          <button id="btn-cancel" class="action-btn btn-cancel" data-key="CANCEL" type="button" aria-label="取消">
+            <span class="action-tag">B</span>
+            <span class="action-label">取消</span>
+          </button>
+          <button id="btn-confirm" class="action-btn btn-confirm" data-key="CONFIRM" type="button" aria-label="確定">
+            <span class="action-tag">A</span>
+            <span class="action-label">確定</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

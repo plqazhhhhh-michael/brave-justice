@@ -1,0 +1,391 @@
+/* Brave Justice — SFC 16-bit Mobile Handheld Shell (Top 2/3 Screen + Bottom 1/3 Deck) */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:root {
+  --shell-bg-top: #2f3342;
+  --shell-bg-bot: #1f222d;
+  --bezel-bg: #151720;
+  --bezel-edge: #464c61;
+  --deck-bg-top: #2a2e3c;
+  --deck-bg-bot: #1c1f29;
+  --dpad-face: #232630;
+  --dpad-edge: #0f1117;
+  --dpad-hi: #3b4052;
+  --btn-cancel-top: #c93c4e;
+  --btn-cancel-bot: #8a1f2e;
+  --btn-confirm-top: #f4c63d;
+  --btn-confirm-bot: #b88412;
+  --text-light: #e7ebf7;
+  --text-dim: #8c93ab;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #0d0f15;
+  color: var(--text-light);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 掌機外殼：手機滿版、桌機維持直向掌機比例 */
+.handheld-shell {
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  height: 100dvh;
+  max-height: 920px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--shell-bg-top) 0%, var(--shell-bg-bot) 100%);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  position: relative;
+}
+
+@media (min-width: 500px) {
+  .handheld-shell {
+    height: min(94dvh, 840px);
+    border-radius: 26px;
+    border: 2px solid #444a5e;
+    overflow: hidden;
+  }
+}
+
+/* ===== 上方約 2/3：主遊戲畫面區 ===== */
+.screen-bay {
+  flex: 2 1 0;
+  min-height: 0;
+  padding: 8px 10px 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-bezel {
+  flex: 1;
+  min-height: 0;
+  background: var(--bezel-bg);
+  border-radius: 14px;
+  border: 2px solid var(--bezel-edge);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+  padding: 5px 8px 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bezel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 4px;
+  flex-shrink: 0;
+}
+
+.power-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3be87a;
+  box-shadow: 0 0 8px #3be87a;
+}
+
+.bezel-brand {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #8f96b0;
+}
+
+.bezel-chip {
+  appearance: none;
+  border: 1px solid #4b526b;
+  background: #232736;
+  color: #c7cde0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.bezel-chip[aria-pressed="true"] {
+  background: #353c54;
+  color: #ffe27a;
+  border-color: #7d6c3a;
+}
+
+.viewport-frame {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #07080e;
+  border: 2px solid #090b10;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* SFC 16-bit 銳利像素畫布 */
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* 細微 SFC CRT 掃描線 */
+.viewport-frame.crt-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.14) 3px
+  );
+}
+
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ===== 下方約 1/3：實體感掌機操作面板 ===== */
+.control-deck {
+  flex: 1 1 0;
+  min-height: 178px;
+  max-height: 36%;
+  background: linear-gradient(180deg, var(--deck-bg-top) 0%, var(--deck-bg-bot) 100%);
+  border-top: 2px solid #464c62;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+  display: grid;
+  grid-template-columns: 1.2fr 0.45fr 1.15fr;
+  align-items: center;
+  padding: 10px 14px 12px;
+  gap: 4px;
+}
+
+/* 左側大十字鍵 */
+.dpad-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dpad {
+  position: relative;
+  width: clamp(128px, 34vw, 150px);
+  height: clamp(128px, 34vw, 150px);
+  touch-action: none;
+}
+
+.dpad-btn {
+  position: absolute;
+  border: 2px solid var(--dpad-edge);
+  background: linear-gradient(180deg, var(--dpad-hi) 0%, var(--dpad-face) 100%);
+  color: #aeb6cf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.14),
+    0 4px 0 #0c0e13,
+    0 6px 12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.05s ease, filter 0.05s ease;
+}
+
+.dpad-arrow {
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.dpad-up {
+  top: 0;
+  left: 33%;
+  width: 34%;
+  height: 38%;
+  border-radius: 10px 10px 0 0;
+  border-bottom: none;
+}
+
+.dpad-down {
+  bottom: 0;
+  left: 33%;
+  width: 34%;
+  height: 38%;
+  border-radius: 0 0 10px 10px;
+  border-top: none;
+}
+
+.dpad-left {
+  left: 0;
+  top: 33%;
+  width: 38%;
+  height: 34%;
+  border-radius: 10px 0 0 10px;
+  border-right: none;
+}
+
+.dpad-right {
+  right: 0;
+  top: 33%;
+  width: 38%;
+  height: 34%;
+  border-radius: 0 10px 10px 0;
+  border-left: none;
+}
+
+.dpad-center {
+  position: absolute;
+  top: 33%;
+  left: 33%;
+  width: 34%;
+  height: 34%;
+  background: radial-gradient(circle at 50% 50%, #191c24 0%, #262a36 72%);
+  pointer-events: none;
+}
+
+.dpad-btn.is-pressed {
+  transform: translateY(2px);
+  filter: brightness(1.3);
+  color: #ffe27a;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    0 1px 0 #0c0e13;
+}
+
+/* 中央狀態指示與掌機喇叭孔 */
+.deck-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 108px;
+}
+
+.input-readout {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #9ba3bf;
+  background: #141720;
+  border: 1px solid #353b50;
+  border-radius: 4px;
+  padding: 3px 6px;
+  min-width: 52px;
+  text-align: center;
+}
+
+.speaker-grille {
+  display: flex;
+  gap: 5px;
+  transform: rotate(-22deg);
+  opacity: 0.6;
+}
+
+.speaker-grille span {
+  width: 4px;
+  height: 26px;
+  border-radius: 3px;
+  background: #0d0f16;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 右側：取消（B）與確定（A） */
+.action-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-cluster {
+  position: relative;
+  width: clamp(128px, 34vw, 152px);
+  height: clamp(112px, 30vw, 134px);
+}
+
+.action-btn {
+  position: absolute;
+  width: clamp(60px, 16vw, 70px);
+  height: clamp(60px, 16vw, 70px);
+  border-radius: 50%;
+  border: 2px solid #0e1017;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow:
+    inset 0 3px 3px rgba(255, 255, 255, 0.28),
+    0 5px 0 #0c0e14,
+    0 8px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.05s ease, filter 0.05s ease;
+}
+
+.btn-cancel {
+  left: 0;
+  bottom: 2px;
+  background: linear-gradient(180deg, var(--btn-cancel-top) 0%, var(--btn-cancel-bot) 100%);
+  color: #fff3f5;
+}
+
+.btn-confirm {
+  right: 0;
+  top: 2px;
+  background: linear-gradient(180deg, var(--btn-confirm-top) 0%, var(--btn-confirm-bot) 100%);
+  color: #211602;
+}
+
+.action-tag {
+  font-size: 10px;
+  font-weight: 900;
+  opacity: 0.78;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.action-label {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+.action-btn.is-pressed {
+  transform: translateY(3px);
+  filter: brightness(1.18);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.45),
+    0 2px 0 #0c0e14;
+}
