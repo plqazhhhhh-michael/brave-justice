@@ -14,7 +14,7 @@ export class TitleScene {
     this.menuItems = [
       { id: 'new_game', label: '開始新遊戲' },
       { id: 'continue', label: '繼續冒險' },
-      { id: 'inspector', label: '階段一驗收：資料／存檔' },
+      { id: 'inspector', label: '開發者驗收／測試存檔' },
     ];
   }
 
@@ -313,7 +313,7 @@ export class TitleScene {
     });
 
     // 底部版權／階段提示列
-    drawPixelText(ctx, 'PHASE 1 BUILD｜十字鍵選擇・A確定', SCREEN_W / 2, 253, {
+    drawPixelText(ctx, 'PHASE 2 BUILD｜十字鍵選擇・A確定', SCREEN_W / 2, 253, {
       size: 9,
       color: '#a3b1d9',
       align: 'center',

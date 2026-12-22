@@ -14,9 +14,15 @@ const MODULE_ORDER = [
   'src/data/equipment.js',
   'src/core/save.js',
   'src/core/sfcDraw.js',
+  'src/core/partyLogic.js',
+  'src/core/portraits.js',
   'src/core/input.js',
   'src/scenes/titleScene.js',
   'src/scenes/inspectorScene.js',
+  'src/scenes/townScene.js',
+  'src/scenes/tavernScene.js',
+  'src/scenes/shopScene.js',
+  'src/scenes/churchScene.js',
   'src/main.js',
 ];
 

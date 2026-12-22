@@ -61,10 +61,10 @@ export class InspectorScene {
     ];
     this.saveActions = [
       { id: 'save_church', label: '建立開局存檔（暗黑聖堂）' },
-      { id: 'save_stairs', label: '寫入迷宮樓梯存檔（第2關 B2F）' },
+      { id: 'phase2_midgame', label: '★測試檔：第3關＋3000G（測酒館/商店/轉職）' },
+      { id: 'phase2_master', label: '★測試檔：滿MASTER（測轉生/隱藏職/繼承技）' },
       { id: 'save_ngplus', label: '模擬破關→二輪 NG+（保留主角）' },
       { id: 'toggle_true_end', label: '切換真結局標題彩蛋（晴朗綠地）' },
-      { id: 'reload_check', label: '重讀 localStorage 驗證存檔' },
       { id: 'wipe_save', label: '清除目前存檔紀錄' },
     ];
   }
@@ -115,14 +115,50 @@ export class InspectorScene {
       const res = writeSave(state, { type: 'church', stageId: 1, floor: 1 });
       this.app.refreshSavePreview();
       this.statusBanner = res.ok ? '已寫入暗黑聖堂存檔！' : `存檔失敗：${res.error}`;
-    } else if (actionId === 'save_stairs') {
-      const base = loadSave() || createNewGameState();
-      base.unlockedStage = Math.max(base.unlockedStage || 1, 2);
-      base.gold = (base.gold || 180) + 320;
-      base.party[0].level = Math.max(base.party[0].level, 8);
-      const res = writeSave(base, { type: 'stairs', stageId: 2, floor: 2 });
+    } else if (actionId === 'phase2_midgame') {
+      const state = createNewGameState();
+      state.unlockedStage = 3;
+      state.gold = 3000;
+      state.party[0].level = 14;
+      state.party[0].masteredJobs = ['demon_heir'];
+      state.party[0].ailments = ['poison'];
+      state.party[0].hp = 24;
+      state.party.push({
+        uid: 'ally_test_orc',
+        name: '巴爾克',
+        isProtagonist: false,
+        level: 12,
+        exp: 0,
+        jobId: 'armored_orc',
+        jobJp: { armored_orc: 250 },
+        masteredJobs: ['skeleton_soldier', 'armored_orc', 'flame_fiend'],
+        inheritedSkills: [null, null],
+        reincarnated: false,
+        reincarnatedPath: null,
+        masterStatBonuses: { hp: 15, mp: 10, str: 4, vit: 0, int: 4, mnd: 0, agi: 0, luk: 0 },
+        baseStats: { maxHp: 96, maxMp: 38, str: 24, vit: 18, int: 16, mnd: 14, agi: 18, luk: 12 },
+        hp: 0, // 預設陣亡，方便在暗黑聖堂測試「復活同伴」
+        mp: 20,
+        ailments: [],
+        equipment: { weapon: 'wpn_sword_2', armor: 'arm_light_2', accessory: null },
+      });
+      writeSave(state, { type: 'church', stageId: 3, floor: 1 });
       this.app.refreshSavePreview();
-      this.statusBanner = res.ok ? '已於第2關 B2F 樓梯覆寫共用存檔！' : `失敗：${res.error}`;
+      this.statusBanner = '已建立第3關測試檔！回標題按「繼續冒險」試玩';
+    } else if (actionId === 'phase2_master') {
+      const state = createNewGameState();
+      state.unlockedStage = 6;
+      state.gold = 9500;
+      const hero = state.party[0];
+      hero.level = 32;
+      hero.jobId = 'destroyer_fiend';
+      hero.masteredJobs = ['demon_heir', 'demon_blade', 'destroyer_fiend'];
+      hero.baseStats = { maxHp: 280, maxMp: 110, str: 56, vit: 48, int: 42, mnd: 34, agi: 44, luk: 30 };
+      hero.hp = 280;
+      hero.mp = 110;
+      writeSave(state, { type: 'church', stageId: 6, floor: 1 });
+      this.app.refreshSavePreview();
+      this.statusBanner = '已建立滿MASTER檔！進暗黑聖堂測轉生與繼承技';
     } else if (actionId === 'save_ngplus') {
       const completed = loadSave() || createNewGameState();
       const hero = completed.party[0];
@@ -149,15 +185,6 @@ export class InspectorScene {
       this.statusBanner = state.trueEndingCleared
         ? '真結局旗標 ON！回標題看晴朗綠地彩蛋'
         : '真結局旗標 OFF（恢復暗紫魔族夜空）';
-    } else if (actionId === 'reload_check') {
-      const loaded = loadSave();
-      this.app.refreshSavePreview();
-      if (!loaded) {
-        this.statusBanner = 'localStorage 目前無有效存檔';
-      } else {
-        const bytes = (localStorage.getItem(SAVE_STORAGE_KEY) || '').length;
-        this.statusBanner = `讀取成功（${bytes}B）${formatSaveSummary(loaded)}`;
-      }
     } else if (actionId === 'wipe_save') {
       deleteSave();
       this.app.refreshSavePreview();
