@@ -24,6 +24,7 @@
 - [裝備系統與六大關武器／防具／裝飾品總表（EQUIPMENT.md）](docs/EQUIPMENT.md) — 精簡三格裝備制（武器 5 類、防具 3 類、裝飾品全通用零副作用）、27 職業可裝備對照表，以及 6 大關遞進裝備與消耗品清單。
 - [人物屬性、戰鬥數值模型與經驗值系統（STATS_AND_MATH.md）](docs/STATS_AND_MATH.md) — 6 大基礎屬性、5 屬性相剋、SFC 傷害公式、FF5 雙軌 EXP＋JP 模型、Master 雙重獎勵、7 大狀態異常／迷宮陷阱與 6 大關敵人強度基準表。
 - [美術總規範、動畫演出與 16-bit 音樂音效規劃（ART_AND_AUDIO.md）](docs/ART_AND_AUDIO.md) — 致敬 SFC《DQ》×《FF》：魔族城鎮 vs. 勇者地圖雙世界視覺鐵則、POP 標題 Logo、點陣立繪／Icon 規格與 16-bit Web Audio 音效／BGM 藍圖。
+- [開發細項工作清單（ROADMAP.md）](docs/ROADMAP.md) — 7 大階段共 20 項未完成開發細項清單（編號進度表，逐項點選推進實作）。
 
 ## 開發狀態
 
