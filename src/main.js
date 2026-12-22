@@ -1,6 +1,6 @@
 // 遊戲主入口：掌機殼管理、SFC 240×270 主迴圈、CRT 掃描線切換與場景路由（階段一＋階段二完整魔族據點）
 
-import { SCREEN_W, SCREEN_H } from './core/sfcDraw.js';
+import { SCREEN_W, SCREEN_H, RENDER_SCALE } from './core/sfcDraw.js';
 import { InputController } from './core/input.js';
 import { createNewGameState, loadSave, writeSave } from './core/save.js';
 import { TitleScene } from './scenes/titleScene.js';
@@ -13,6 +13,8 @@ import { ChurchScene } from './scenes/churchScene.js';
 class BraveJusticeApp {
   constructor() {
     this.canvas = document.getElementById('game-canvas');
+    this.canvas.width = SCREEN_W * RENDER_SCALE;
+    this.canvas.height = SCREEN_H * RENDER_SCALE;
     this.ctx = this.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     this.savedPreview = null;
@@ -86,6 +88,8 @@ class BraveJusticeApp {
 
     if (this.activeScene) {
       if (this.activeScene.update) this.activeScene.update(dt, this.elapsed);
+      this.ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+      this.ctx.imageSmoothingEnabled = false;
       this.ctx.clearRect(0, 0, SCREEN_W, SCREEN_H);
       this.activeScene.render(this.ctx, this.elapsed);
     }

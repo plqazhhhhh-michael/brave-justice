@@ -2,6 +2,7 @@
 
 export const SCREEN_W = 240;
 export const SCREEN_H = 270;
+export const RENDER_SCALE = 3; // 3x Retina 內部畫布（720×810）：像素圖保持 16-bit 塊感，繁體中文字 100% 銳利清晰
 
 export function drawSfcWindow(ctx, x, y, w, h, options = {}) {
   const {

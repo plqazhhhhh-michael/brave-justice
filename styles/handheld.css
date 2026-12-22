@@ -147,13 +147,11 @@ body {
   justify-content: center;
 }
 
-/* SFC 16-bit 銳利像素畫布 */
+/* SFC 16-bit 3x Retina 銳利畫布（點陣像素塊分明、繁體中文字高清不糊） */
 #game-canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
   display: block;
 }
 
