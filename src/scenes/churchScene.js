@@ -1,4 +1,4 @@
-// 2.4 暗黑聖堂（教會 5 大功能）：①紀錄冒險、②復活同伴、③治療與解除 4 種戰後異常、④轉職（含複合隱藏上級雙前置＆主角轉生＋魔界之主）、⑤獨立「選擇繼承技能」（2 格自選）
+// 2.4 暗黑聖堂（360×560 滿版 SFC 魔族教會 5 大功能）：紀錄冒險、復活同伴、治療解異常、轉職（附 104×104 目標職業大立繪預覽）、獨立 2 格自選繼承技能
 
 import { SCREEN_W, drawSfcWindow, drawPixelText } from '../core/sfcDraw.js';
 import { drawChurchInterior, drawDemonPortrait } from '../core/portraits.js';
@@ -17,7 +17,7 @@ const CHURCH_MENU = [
   { id: 'save', label: '1. 紀錄冒險（共用存檔：暗黑聖堂）' },
   { id: 'revive', label: '2. 復活同伴（魔火喚魂儀式）' },
   { id: 'cure', label: '3. 治療與解除異常（毒/麻/石/盲）' },
-  { id: 'job_change', label: '4. 轉職（含複合隱藏上級與主角轉生）' },
+  { id: 'job_change', label: '4. 轉職（含隱藏上級與主角轉生）' },
   { id: 'inherit_skills', label: '5. 選擇繼承技能（自選 2 招）' },
   { id: 'leave', label: '離開暗黑聖堂' },
 ];
@@ -144,9 +144,11 @@ export class ChurchScene {
         if (this.mode === 'pick_member_job') {
           this.jobCursor = 0;
           this.mode = 'job_list';
+          this.msg = '▲▼預覽職業立繪與條件  A轉職  B返回';
         } else {
           this.slotCursor = 0;
           this.mode = 'skill_slot';
+          this.msg = '▲▼選擇繼承格  A設定技能  B返回';
         }
       }
       return;
@@ -213,7 +215,7 @@ export class ChurchScene {
     if (this.mode === 'skill_pick') {
       const member = state.party[this.memberCursor] || state.party[0];
       const pool = getMasteredSkillPool(member);
-      const total = pool.length + 1; // 第 0 項為「清空此繼承格」
+      const total = pool.length + 1;
       if (key === 'CANCEL') {
         this.mode = 'skill_slot';
         return;
@@ -260,47 +262,53 @@ export class ChurchScene {
 
     drawChurchInterior(ctx, t);
 
-    drawSfcWindow(ctx, 6, 4, 228, 20, { fillTop: '#1f123d', fillBot: '#0f0821', highlight: true });
-    drawPixelText(ctx, '暗黑聖堂（魔族教會）', 13, 9, { size: 9, color: '#ffe570' });
-    drawPixelText(ctx, `${state.gold}G`, 226, 9, { size: 9, color: '#9ee8ff', align: 'right' });
+    drawSfcWindow(ctx, 10, 8, 340, 32, { fillTop: '#1f123d', fillBot: '#0f0821', highlight: true, alpha: 0.9 });
+    drawPixelText(ctx, '暗黑聖堂（魔族教會）', 20, 17, { size: 13, color: '#ffe570' });
+    drawPixelText(ctx, `${state.gold}G`, 340, 17, { size: 13, color: '#9ee8ff', align: 'right' });
 
     if (this.mode === 'menu') {
-      drawSfcWindow(ctx, 6, 76, 228, 130);
+      // 上半留白 y=44..242 完整欣賞 SFC 哥德魔族大教堂與大祭司！
+      drawSfcWindow(ctx, 10, 248, 340, 250, { alpha: 0.92 });
       CHURCH_MENU.forEach((item, idx) => {
-        const y = 84 + idx * 20;
+        const y = 264 + idx * 38;
         const sel = idx === this.menuCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 2, 216, 16);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 5, 324, 28);
+          drawPixelText(ctx, '▶', 22, y, { size: 14, color: '#ffe159' });
         }
-        drawPixelText(ctx, item.label, 25, y, {
-          size: 9,
+        drawPixelText(ctx, item.label, 42, y, {
+          size: 14,
           color: sel ? '#fff2a6' : item.id === 'inherit_skills' ? '#9cf5ff' : '#e6ecff',
           bold: sel,
         });
       });
     } else if (this.mode === 'pick_member_job' || this.mode === 'pick_member_skill') {
       const title = this.mode === 'pick_member_job' ? '選擇要轉職／轉生的角色' : '選擇要設定「繼承技能」的角色';
-      drawSfcWindow(ctx, 6, 74, 228, 166);
-      drawPixelText(ctx, title, 14, 81, { size: 9, color: '#ffe675' });
+      drawSfcWindow(ctx, 10, 180, 340, 324, { alpha: 0.94 });
+      drawPixelText(ctx, title, 22, 194, { size: 14, color: '#ffe675' });
       state.party.forEach((m, idx) => {
-        const y = 99 + idx * 44;
+        const y = 224 + idx * 90;
         const sel = idx === this.memberCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 2, 216, 40);
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 4, 324, 80);
         }
-        drawDemonPortrait(ctx, m.jobId, 16, y + 1, 34);
+        drawDemonPortrait(ctx, m.jobId, 24, y + 2, 68, { highlight: sel });
         const job = PLAYER_JOB_MAP[m.jobId];
-        drawPixelText(ctx, `${sel ? '▶' : ' '}${m.name} Lv.${m.level} [${job?.name}]`, 56, y + 2, {
-          size: 9,
+        drawPixelText(ctx, `${sel ? '▶ ' : ''}${m.name}  Lv.${m.level}`, 104, y + 6, {
+          size: 15,
           color: sel ? '#fff2a6' : '#e6ecff',
           bold: sel,
         });
-        drawPixelText(ctx, `已 MASTER：${(m.masteredJobs || []).length} 職`, 56, y + 18, {
-          size: 8,
+        drawPixelText(ctx, `現職：${job?.name}`, 104, y + 30, {
+          size: 13,
           color: '#9ee8ff',
+          bold: false,
+        });
+        drawPixelText(ctx, `已 ★MASTER：${(m.masteredJobs || []).length} 職`, 104, y + 52, {
+          size: 12,
+          color: '#c4d6f8',
           bold: false,
         });
       });
@@ -310,81 +318,89 @@ export class ChurchScene {
       const winSize = 6;
       const start = Math.max(0, Math.min(this.jobCursor - 2, Math.max(0, rows.length - winSize)));
 
-      drawSfcWindow(ctx, 6, 70, 228, 108);
+      drawSfcWindow(ctx, 10, 146, 340, 198, { alpha: 0.93 });
       for (let i = 0; i < winSize; i++) {
         const idx = start + i;
         if (idx >= rows.length) break;
         const r = rows[idx];
-        const y = 78 + i * 16;
+        const y = 160 + i * 30;
         const sel = idx === this.jobCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 1, 216, 14);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 4, 324, 24);
+          drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
         }
         if (r.kind === 'reincarnate') {
-          drawPixelText(ctx, r.label.slice(0, 22), 25, y, {
-            size: 8,
+          drawPixelText(ctx, r.label.slice(0, 22), 40, y, {
+            size: 13,
             color: r.eligible ? '#ff9ee8' : r.already ? '#8effb2' : '#7b829e',
             bold: sel,
           });
         } else {
           const badge = r.isCurrent ? '現職' : r.isMastered ? '★滿' : r.unlocked ? '可轉' : '🔒';
           const hid = r.job.hidden ? '★' : '';
-          drawPixelText(ctx, `[${badge}] ${hid}${r.job.name} (${r.job.skills.length}技)`, 25, y, {
-            size: 8,
+          drawPixelText(ctx, `[${badge}] ${hid}${r.job.name} (${r.job.skills.length}技)`, 40, y, {
+            size: 13,
             color: !r.unlocked ? '#666e8a' : sel ? '#fff2a6' : r.job.hidden ? '#ffd480' : '#e6ecff',
             bold: sel,
           });
         }
       }
 
-      // 下方詳情與立繪預覽
+      // 下方詳情與 104×104 目標職業大立繪預覽
       const curRow = rows[this.jobCursor];
-      drawSfcWindow(ctx, 6, 181, 228, 60, { fillTop: '#16112e', fillBot: '#090717' });
+      drawSfcWindow(ctx, 10, 352, 340, 154, { fillTop: '#16112e', fillBot: '#090717', alpha: 0.95 });
       if (curRow?.kind === 'job') {
-        drawDemonPortrait(ctx, curRow.job.id, 14, 190, 42);
-        drawPixelText(ctx, `${curRow.job.name}（T${curRow.job.tier}）`, 62, 188, { size: 9, color: '#ffe675' });
+        drawDemonPortrait(ctx, curRow.job.id, 22, 376, 104, { highlight: curRow.job.hidden || curRow.unlocked });
+        drawPixelText(ctx, `${curRow.job.name}`, 138, 368, { size: 16, color: '#ffe675' });
+        drawPixelText(ctx, curRow.job.hidden ? '★ 隱藏究極／複合上級' : `T${curRow.job.tier} 魔族職業`, 138, 392, {
+          size: 12,
+          color: '#ffd480',
+          bold: false,
+        });
         drawPixelText(
           ctx,
-          curRow.unlocked ? '按「A 確定」立即轉職' : curRow.reason,
-          62,
-          203,
-          { size: 8, color: curRow.unlocked ? '#8effb2' : '#ff9ca8', bold: false }
+          curRow.unlocked ? '按「A 確定」立即轉職！' : curRow.reason.slice(0, 18),
+          138,
+          416,
+          { size: 12, color: curRow.unlocked ? '#8effb2' : '#ff9ca8', bold: false }
         );
-        const skPreview = curRow.job.skills.slice(0, 3).map((s) => s.name).join('・');
-        drawPixelText(ctx, `技：${skPreview}`, 62, 219, { size: 8, color: '#c4d8ff', bold: false });
+        const sk1 = curRow.job.skills.slice(0, 2).map((s) => s.name).join('・');
+        const sk2 = curRow.job.skills.slice(2, 4).map((s) => s.name).join('・');
+        drawPixelText(ctx, `技：${sk1}`, 138, 444, { size: 12, color: '#c4d8ff', bold: false });
+        if (sk2) drawPixelText(ctx, `　　${sk2}`, 138, 466, { size: 12, color: '#c4d8ff', bold: false });
       } else if (curRow?.kind === 'reincarnate') {
-        drawDemonPortrait(ctx, 'demon_heir', 14, 190, 42);
-        drawPixelText(ctx, '主角專屬轉生機制', 62, 188, { size: 9, color: '#ff9ee8' });
-        drawPixelText(ctx, '重回 Lv.1 魔王後裔，全能力永久 +20%', 62, 204, { size: 8, color: '#e6ecff', bold: false });
-        drawPixelText(ctx, '修滿雙線即覺醒隱藏「魔界之主」！', 62, 219, { size: 8, color: '#ffe675', bold: false });
+        drawDemonPortrait(ctx, 'lord_of_demon_realm', 22, 376, 104, { highlight: true });
+        drawPixelText(ctx, '主角專屬轉生機制', 138, 372, { size: 15, color: '#ff9ee8' });
+        drawPixelText(ctx, '重回 Lv.1 魔王後裔', 138, 400, { size: 13, color: '#e6ecff', bold: false });
+        drawPixelText(ctx, '全能力永久 +20%！', 138, 424, { size: 13, color: '#8effb2', bold: false });
+        drawPixelText(ctx, '修滿雙線覺醒「魔界之主」', 138, 452, { size: 12, color: '#ffe675', bold: false });
       }
     } else if (this.mode === 'skill_slot') {
       const member = state.party[this.memberCursor] || state.party[0];
       const pool = getMasteredSkillPool(member);
-      drawSfcWindow(ctx, 6, 76, 228, 128);
-      drawPixelText(ctx, `${member.name} 的自選繼承技能（上限 2 格）`, 14, 84, { size: 9, color: '#ffe675' });
-      drawPixelText(ctx, `可用 ★MASTER 技能池：共 ${pool.length} 招`, 14, 100, { size: 8, color: '#9ee8ff', bold: false });
+      drawSfcWindow(ctx, 10, 206, 340, 240, { alpha: 0.94 });
+      drawPixelText(ctx, `${member.name} 的自選繼承技能（上限 2 格）`, 22, 222, { size: 14, color: '#ffe675' });
+      drawPixelText(ctx, `可用 ★MASTER 技能池：共 ${pool.length} 招`, 22, 250, { size: 13, color: '#9ee8ff', bold: false });
 
       [0, 1].forEach((slotIdx) => {
-        const y = 122 + slotIdx * 28;
+        const y = 290 + slotIdx * 52;
         const sel = slotIdx === this.slotCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 3, 216, 22);
-          drawPixelText(ctx, '▶', 14, y + 2, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 6, 324, 38);
+          drawPixelText(ctx, '▶', 22, y + 4, { size: 14, color: '#ffe159' });
         }
         const skName = this._findSkillName(member.inheritedSkills?.[slotIdx]);
-        drawPixelText(ctx, `繼承格 ${slotIdx + 1}：${skName}`, 26, y + 2, {
-          size: 9,
+        drawPixelText(ctx, `繼承格 ${slotIdx + 1}：${skName}`, 44, y + 4, {
+          size: 13,
           color: sel ? '#fff2a6' : '#e6ecff',
           bold: sel,
         });
       });
 
-      drawPixelText(ctx, '按 A 挑選／更換技能（任何時候皆可重選）', 14, 184, {
-        size: 8,
+      drawPixelText(ctx, '按 A 挑選／更換技能（任何時候皆可自由重選）', 22, 406, {
+        size: 12,
         color: '#b8c8e8',
         bold: false,
       });
@@ -395,47 +411,52 @@ export class ChurchScene {
       const winSize = 6;
       const start = Math.max(0, Math.min(this.skillCursor - 2, Math.max(0, total - winSize)));
 
-      drawSfcWindow(ctx, 6, 70, 228, 110);
+      drawSfcWindow(ctx, 10, 152, 340, 202, { alpha: 0.93 });
       for (let i = 0; i < winSize; i++) {
         const idx = start + i;
         if (idx >= total) break;
-        const y = 78 + i * 16;
+        const y = 166 + i * 30;
         const sel = idx === this.skillCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 1, 216, 14);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 4, 324, 24);
+          drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
         }
         if (idx === 0) {
-          drawPixelText(ctx, '（清空此繼承技能格）', 25, y, { size: 9, color: sel ? '#ffb0bc' : '#9aa6c7', bold: sel });
+          drawPixelText(ctx, '（清空此繼承技能格）', 40, y, { size: 13, color: sel ? '#ffb0bc' : '#9aa6c7', bold: sel });
         } else {
           const sk = pool[idx - 1];
-          drawPixelText(ctx, `${sk.name} (MP${sk.mp || 0}) [${sk.fromJobName}]`, 25, y, {
-            size: 8,
+          drawPixelText(ctx, `${sk.name} (MP${sk.mp || 0}) [${sk.fromJobName}]`, 40, y, {
+            size: 13,
             color: sel ? '#fff2a6' : '#e6ecff',
             bold: sel,
           });
         }
       }
 
-      drawSfcWindow(ctx, 6, 183, 228, 56, { fillTop: '#16112e', fillBot: '#090717' });
+      drawSfcWindow(ctx, 10, 362, 340, 140, { fillTop: '#16112e', fillBot: '#090717', alpha: 0.95 });
       if (pool.length === 0) {
-        drawPixelText(ctx, '尚無已 ★MASTER 的職業技能！', 14, 195, { size: 9, color: '#ff9ca8' });
-        drawPixelText(ctx, '將任一職業練滿 JP 即可永久解鎖該職技能池', 14, 213, { size: 8, color: '#c4d6f5', bold: false });
+        drawPixelText(ctx, '尚無已 ★MASTER 的職業技能！', 22, 386, { size: 14, color: '#ff9ca8' });
+        drawPixelText(ctx, '將任一職業練滿 JP 即可永久解鎖該職技能池', 22, 418, { size: 12, color: '#c4d6f5', bold: false });
       } else if (this.skillCursor > 0) {
         const sk = pool[this.skillCursor - 1];
-        drawPixelText(ctx, `來源職業：${sk.fromJobName}（已 MASTER）`, 14, 194, { size: 9, color: '#ffe675' });
-        drawPixelText(ctx, `消耗 MP:${sk.mp || 0}｜類型:${sk.type}｜按 A 裝入格${this.slotCursor + 1}`, 14, 212, {
-          size: 8,
+        drawPixelText(ctx, `來源職業：${sk.fromJobName}（已 ★MASTER）`, 22, 384, { size: 14, color: '#ffe675' });
+        drawPixelText(ctx, `消耗 MP：${sk.mp || 0}  ｜  類型：${sk.type}`, 22, 416, {
+          size: 13,
           color: '#9ee8ff',
+          bold: false,
+        });
+        drawPixelText(ctx, `按「A 確定」裝入繼承格 ${this.slotCursor + 1}`, 22, 448, {
+          size: 13,
+          color: '#8effb2',
           bold: false,
         });
       }
     }
 
-    drawSfcWindow(ctx, 6, 244, 228, 22, { fillTop: '#160e26', fillBot: '#090612' });
-    drawPixelText(ctx, this.msg.slice(0, 28), SCREEN_W / 2, 250, {
-      size: 8,
+    drawSfcWindow(ctx, 10, 514, 340, 36, { fillTop: '#160e26', fillBot: '#090612', alpha: 0.92 });
+    drawPixelText(ctx, this.msg.slice(0, 26), SCREEN_W / 2, 524, {
+      size: 12,
       color: '#ffe896',
       align: 'center',
       bold: false,

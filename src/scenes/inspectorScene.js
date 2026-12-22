@@ -1,6 +1,7 @@
-// 第一階段互動驗收室：用掌機十字鍵＋A/B 現場測試共用存檔、NG+ 繼承，以及瀏覽六大關、敵方 28 職、我方 27 職與裝備平衡參數
+// 開發者驗收與全 27 職 SFC 大立繪檢閱室（360×560 滿版）：現場測試共用存檔、NG+ 繼承，並一鍵瀏覽六大關、敵方 28 職、我方 27 職立繪與裝備參數
 
 import { SCREEN_W, SCREEN_H, drawSfcWindow, drawPixelText, drawYellowTemptButton } from '../core/sfcDraw.js';
+import { drawDemonPortrait } from '../core/portraits.js';
 import {
   createNewGameState,
   createNewGamePlusState,
@@ -8,7 +9,6 @@ import {
   loadSave,
   deleteSave,
   formatSaveSummary,
-  SAVE_STORAGE_KEY,
 } from '../core/save.js';
 import { BALANCE_CONFIG, getNextLevelExp } from '../data/balance.js';
 import { STAGES } from '../data/stages.js';
@@ -36,7 +36,7 @@ export class InspectorScene {
       { ...FINAL_BOSSES.first_hero, tier: 5, origin: '真Boss', stages: [6], role: '隱藏線初代勇者' },
     ];
     this.gearEntries = [
-      { section: 'BALANCE', name: '1d100 事件與冷卻參數', detail: `遇敵12% 寶箱4% 陷阱2% 商人1.5% 安全80.5%` },
+      { section: 'BALANCE', name: '1d100 事件與冷卻參數', detail: '遇敵12% 寶箱4% 陷阱2% 商人1.5% 安全80.5%' },
       { section: 'BALANCE', name: 'EXP/JP 雙軌成長樣本', detail: `Lv1->2需${getNextLevelExp(1)}EXP｜Lv20需${getNextLevelExp(20)}｜主角2倍` },
       ...WEAPONS.map((w) => ({
         section: '武器',
@@ -51,7 +51,7 @@ export class InspectorScene {
       ...ACCESSORIES.map((c) => ({
         section: '飾品',
         name: `[零副作用] ${c.name}`,
-        detail: `第${c.stage}關｜${c.price}G｜${c.effect}`,
+        detail: `第${c.stage}關｜${c.price}G｜${c.desc || c.effect || ''}`,
       })),
       ...CONSUMABLES.map((u) => ({
         section: '道具',
@@ -61,8 +61,8 @@ export class InspectorScene {
     ];
     this.saveActions = [
       { id: 'save_church', label: '建立開局存檔（暗黑聖堂）' },
-      { id: 'phase2_midgame', label: '★測試檔：第3關＋3000G（測酒館/商店/轉職）' },
-      { id: 'phase2_master', label: '★測試檔：滿MASTER（測轉生/隱藏職/繼承技）' },
+      { id: 'phase2_midgame', label: '★測試檔：第3關＋3000G（測酒館/商店）' },
+      { id: 'phase2_master', label: '★測試檔：滿MASTER（測轉生/隱藏職）' },
       { id: 'save_ngplus', label: '模擬破關→二輪 NG+（保留主角）' },
       { id: 'toggle_true_end', label: '切換真結局標題彩蛋（晴朗綠地）' },
       { id: 'wipe_save', label: '清除目前存檔紀錄' },
@@ -71,7 +71,7 @@ export class InspectorScene {
 
   onEnter() {
     this.app.refreshSavePreview();
-    this.statusBanner = '◀▶換頁  ▲▼選擇  A執行  B回標題';
+    this.statusBanner = '◀▶換頁（切「我27」看全立繪）  B回標題';
   }
 
   _currentListLength() {
@@ -137,7 +137,7 @@ export class InspectorScene {
         reincarnatedPath: null,
         masterStatBonuses: { hp: 15, mp: 10, str: 4, vit: 0, int: 4, mnd: 0, agi: 0, luk: 0 },
         baseStats: { maxHp: 96, maxMp: 38, str: 24, vit: 18, int: 16, mnd: 14, agi: 18, luk: 12 },
-        hp: 0, // 預設陣亡，方便在暗黑聖堂測試「復活同伴」
+        hp: 0,
         mp: 20,
         ailments: [],
         equipment: { weapon: 'wpn_sword_2', armor: 'arm_light_2', accessory: null },
@@ -195,17 +195,17 @@ export class InspectorScene {
   update() {}
 
   _renderTabs(ctx) {
-    const tabW = 46;
+    const tabW = 68;
     TABS.forEach((tab, idx) => {
-      const x = 5 + idx * tabW;
+      const x = 10 + idx * tabW;
       const active = idx === this.tabIndex;
-      drawSfcWindow(ctx, x, 4, tabW - 2, 20, {
+      drawSfcWindow(ctx, x, 8, tabW - 2, 32, {
         fillTop: active ? '#3c2a0d' : '#101936',
         fillBot: active ? '#211504' : '#080c1c',
         highlight: active,
       });
-      drawPixelText(ctx, tab.label, x + (tabW - 2) / 2, 9, {
-        size: 9,
+      drawPixelText(ctx, tab.label, x + (tabW - 2) / 2, 16, {
+        size: 13,
         color: active ? '#ffe878' : '#96a4c9',
         align: 'center',
       });
@@ -214,13 +214,10 @@ export class InspectorScene {
 
   _renderSaveTab(ctx) {
     const save = this.app.savedPreview;
-    drawSfcWindow(ctx, 6, 28, 228, 56, { fillTop: '#112242', fillBot: '#081024' });
-    drawPixelText(ctx, '共用存檔即時狀態（教會 ⇄ 迷宮樓梯）', 13, 34, {
-      size: 9,
-      color: '#ffe675',
-    });
-    drawPixelText(ctx, formatSaveSummary(save), 13, 49, {
-      size: 9,
+    drawSfcWindow(ctx, 10, 48, 340, 104, { fillTop: '#112242', fillBot: '#081024' });
+    drawPixelText(ctx, '共用存檔即時狀態（教會 ⇄ 迷宮樓梯）', 22, 60, { size: 13, color: '#ffe675' });
+    drawPixelText(ctx, formatSaveSummary(save), 22, 88, {
+      size: 13,
       color: save ? '#9df0ff' : '#8591b5',
       bold: false,
     });
@@ -228,208 +225,180 @@ export class InspectorScene {
     const jobName = hero ? PLAYER_JOB_MAP[hero.jobId]?.name || hero.jobId : '—';
     const reinc = hero?.reincarnated ? '已轉生+20%' : '未轉生';
     const trueFlag = save?.trueEndingCleared ? '真結局彩蛋ON' : '普通標題';
-    drawPixelText(ctx, `主角:${jobName}｜${reinc}｜${trueFlag}`, 13, 64, {
-      size: 9,
+    drawPixelText(ctx, `主角:${jobName}｜${reinc}｜${trueFlag}`, 22, 116, {
+      size: 12,
       color: '#d8e2ff',
       bold: false,
     });
 
-    // 操作選單
-    drawSfcWindow(ctx, 6, 88, 228, 120);
+    drawSfcWindow(ctx, 10, 162, 340, 270);
     const cur = this.cursors[0];
     this.saveActions.forEach((act, idx) => {
-      const y = 96 + idx * 18;
+      const y = 180 + idx * 41;
       const sel = idx === cur;
       if (sel) {
-        ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-        ctx.fillRect(12, y - 2, 216, 15);
-        drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+        ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+        ctx.fillRect(18, y - 5, 324, 30);
+        drawPixelText(ctx, '▶', 22, y, { size: 14, color: '#ffe159' });
       }
-      drawPixelText(ctx, act.label, 25, y, {
-        size: 9,
+      drawPixelText(ctx, act.label, 42, y, {
+        size: 13,
         color: sel ? '#fff2a6' : '#e6ecff',
         bold: sel,
       });
     });
 
-    // 鮮豔黃底誘惑按鈕視覺預覽
-    drawYellowTemptButton(ctx, 48, 213, 144, 24, '黃底按鈕預覽：下一層 / 我要回去', true);
+    drawYellowTemptButton(ctx, 56, 452, 248, 42, '黃底誘惑按鈕預覽：下一層 / 我要回去', true);
   }
 
   _renderStagesTab(ctx) {
     const cur = this.cursors[1];
     const stage = STAGES[cur];
 
-    // 上方清單（全部 6 關一次看全）
-    drawSfcWindow(ctx, 6, 28, 228, 108);
+    drawSfcWindow(ctx, 10, 48, 340, 224);
     STAGES.forEach((s, idx) => {
-      const y = 35 + idx * 16;
+      const y = 62 + idx * 34;
       const sel = idx === cur;
       if (sel) {
-        ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-        ctx.fillRect(12, y - 1, 216, 14);
-        drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+        ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+        ctx.fillRect(18, y - 4, 324, 26);
+        drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
       }
-      drawPixelText(
-        ctx,
-        `第${s.id}關 ${s.name}  ${s.gridSize}×${s.gridSize}  ${s.floors}層`,
-        24,
-        y,
-        { size: 9, color: sel ? '#fff2a6' : '#dfe7ff', bold: sel }
-      );
+      drawPixelText(ctx, `第${s.id}關 ${s.name}   ${s.gridSize}×${s.gridSize}   ${s.floors}層`, 40, y, {
+        size: 13,
+        color: sel ? '#fff2a6' : '#dfe7ff',
+        bold: sel,
+      });
     });
 
-    // 下方詳情與 SFC 調色盤色票
-    drawSfcWindow(ctx, 6, 140, 228, 102, { fillTop: '#161433', fillBot: '#09081a' });
-    drawPixelText(ctx, `固定Boss：${stage.boss.name}`, 13, 147, { size: 9, color: '#ff96a8' });
+    drawSfcWindow(ctx, 10, 282, 340, 222, { fillTop: '#161433', fillBot: '#09081a' });
+    drawPixelText(ctx, `固定 Boss：${stage.boss.name}`, 22, 298, { size: 15, color: '#ff96a8' });
     drawPixelText(
       ctx,
-      `HP:${stage.boss.hp}｜建議Lv.${stage.recommendedLevel[0]}~${stage.recommendedLevel[1]}｜酒館T${stage.tavernTierUnlocked}`,
-      13,
-      161,
-      { size: 9, color: '#bfe7ff', bold: false }
+      `HP:${stage.boss.hp}｜建議 Lv.${stage.recommendedLevel[0]}～${stage.recommendedLevel[1]}｜酒館 T${stage.tavernTierUnlocked}`,
+      22,
+      328,
+      { size: 12, color: '#bfe7ff', bold: false }
     );
-    drawPixelText(ctx, 'SFC 專屬調色盤：', 13, 176, { size: 9, color: '#ffe675', bold: false });
+    drawPixelText(ctx, 'SFC 專屬調色盤：', 22, 358, { size: 13, color: '#ffe675', bold: false });
 
     const swatchColors = Object.values(stage.palette);
     swatchColors.forEach((hex, i) => {
       ctx.fillStyle = '#000000';
-      ctx.fillRect(13 + i * 26, 190, 22, 16);
+      ctx.fillRect(22 + i * 38, 384, 32, 24);
       ctx.fillStyle = hex;
-      ctx.fillRect(14 + i * 26, 191, 20, 14);
+      ctx.fillRect(24 + i * 38, 386, 28, 20);
     });
 
     const quote = stage.boss.ngPlusDefeatQuote.slice(0, 22) + '…';
-    drawPixelText(ctx, `二輪台詞：${quote}`, 13, 212, { size: 8, color: '#d4c2ff', bold: false });
-    drawPixelText(ctx, `全6大關合計：21 層純 Roguelike 迷宮`, 13, 226, { size: 8, color: '#99aacf', bold: false });
+    drawPixelText(ctx, `二輪彩蛋台詞：${quote}`, 22, 426, { size: 12, color: '#d4c2ff', bold: false });
+    drawPixelText(ctx, '全 6 大關合計：21 層純 Roguelike 迷宮', 22, 458, { size: 12, color: '#99aacf', bold: false });
   }
 
   _renderEnemiesTab(ctx) {
     const cur = this.cursors[2];
     const item = this.enemyEntries[cur];
     const total = this.enemyEntries.length;
-    const windowSize = 6;
-    const start = Math.max(0, Math.min(cur - 2, total - windowSize));
+    const windowSize = 7;
+    const start = Math.max(0, Math.min(cur - 3, total - windowSize));
 
-    drawSfcWindow(ctx, 6, 28, 228, 104);
+    drawSfcWindow(ctx, 10, 48, 340, 232);
     for (let i = 0; i < windowSize; i++) {
       const idx = start + i;
       if (idx >= total) break;
       const e = this.enemyEntries[idx];
-      const y = 34 + i * 16;
+      const y = 60 + i * 30;
       const sel = idx === cur;
       if (sel) {
-        ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-        ctx.fillRect(12, y - 1, 216, 14);
-        drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+        ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+        ctx.fillRect(18, y - 4, 324, 24);
+        drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
       }
       const tierTag = e.tier <= 3 ? `T${e.tier}` : e.tier === 4 ? '最終' : '隱藏';
-      drawPixelText(
-        ctx,
-        `${String(idx + 1).padStart(2, '0')}.[${tierTag}] ${e.name} (${e.skills.length}技)`,
-        24,
-        y,
-        { size: 9, color: sel ? '#fff2a6' : '#dfe7ff', bold: sel }
-      );
+      drawPixelText(ctx, `${String(idx + 1).padStart(2, '0')}.[${tierTag}] ${e.name} (${e.skills.length}技)`, 40, y, {
+        size: 13,
+        color: sel ? '#fff2a6' : '#dfe7ff',
+        bold: sel,
+      });
     }
 
-    drawSfcWindow(ctx, 6, 136, 228, 106, { fillTop: '#24122b', fillBot: '#0f0814' });
-    drawPixelText(ctx, `${item.name}｜${item.role || item.title}`, 13, 143, {
-      size: 9,
-      color: '#ffae70',
-    });
+    drawSfcWindow(ctx, 10, 290, 340, 214, { fillTop: '#24122b', fillBot: '#0f0814' });
+    drawPixelText(ctx, `${item.name}｜${item.role || item.title}`, 22, 306, { size: 14, color: '#ffae70' });
     const st = item.stats || {};
-    drawPixelText(
-      ctx,
-      `HP:${item.hp || st.hp} ATK:${st.atk} MATK:${st.matk} AGI:${st.agi}`,
-      13,
-      157,
-      { size: 8, color: '#b8e3ff', bold: false }
-    );
-    drawPixelText(ctx, `技能表（共 ${item.skills.length} 招）：`, 13, 171, {
-      size: 8,
-      color: '#ffe675',
+    drawPixelText(ctx, `HP:${item.hp || st.hp}  ATK:${st.atk}  MATK:${st.matk}  AGI:${st.agi}`, 22, 336, {
+      size: 12,
+      color: '#b8e3ff',
       bold: false,
     });
-    // 每行顯示 2~3 招技能名稱
+    drawPixelText(ctx, `技能表（共 ${item.skills.length} 招）：`, 22, 366, { size: 12, color: '#ffe675', bold: false });
     const skillNames = item.skills.map((sk) => sk.name);
     for (let r = 0; r < 3; r++) {
       const chunk = skillNames.slice(r * 3, r * 3 + 3).join('・');
       if (chunk) {
-        drawPixelText(ctx, chunk, 13, 184 + r * 14, { size: 8, color: '#f2f5ff', bold: false });
+        drawPixelText(ctx, chunk, 22, 392 + r * 24, { size: 12, color: '#f2f5ff', bold: false });
       }
     }
-    drawPixelText(
-      ctx,
-      `計數驗證：下10×2／中10×4／上8×6＋雙最終Boss`,
-      13,
-      228,
-      { size: 8, color: '#a599c2', bold: false }
-    );
+    drawPixelText(ctx, '計數驗證：下10×2／中10×4／上8×6＋雙最終Boss', 22, 474, { size: 11, color: '#a599c2', bold: false });
   }
 
   _renderAlliesTab(ctx) {
     const cur = this.cursors[3];
     const item = ALL_PLAYER_JOBS[cur];
     const total = ALL_PLAYER_JOBS.length;
-    const windowSize = 6;
-    const start = Math.max(0, Math.min(cur - 2, total - windowSize));
+    const windowSize = 7;
+    const start = Math.max(0, Math.min(cur - 3, total - windowSize));
 
-    drawSfcWindow(ctx, 6, 28, 228, 104);
+    drawSfcWindow(ctx, 10, 48, 340, 232);
     for (let i = 0; i < windowSize; i++) {
       const idx = start + i;
       if (idx >= total) break;
       const j = ALL_PLAYER_JOBS[idx];
-      const y = 34 + i * 16;
+      const y = 60 + i * 30;
       const sel = idx === cur;
       if (sel) {
-        ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-        ctx.fillRect(12, y - 1, 216, 14);
-        drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+        ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+        ctx.fillRect(18, y - 4, 324, 24);
+        drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
       }
       const prefix = idx < PROTAGONIST_JOBS.length ? '主角' : j.hidden ? '★隱藏' : `同伴T${j.tier}`;
-      drawPixelText(
-        ctx,
-        `${String(idx + 1).padStart(2, '0')}.[${prefix}] ${j.name} (${j.skills.length}技)`,
-        24,
-        y,
-        { size: 9, color: sel ? '#fff2a6' : j.hidden ? '#ffd480' : '#dfe7ff', bold: sel }
-      );
+      drawPixelText(ctx, `${String(idx + 1).padStart(2, '0')}.[${prefix}] ${j.name} (${j.skills.length}技)`, 40, y, {
+        size: 13,
+        color: sel ? '#fff2a6' : j.hidden ? '#ffd480' : '#dfe7ff',
+        bold: sel,
+      });
     }
 
-    drawSfcWindow(ctx, 6, 136, 228, 106, { fillTop: '#12262e', fillBot: '#071117' });
+    // 下方直接展示 104×104 SFC 精緻大立繪 ＋ 職業完整情報！
+    drawSfcWindow(ctx, 10, 290, 340, 214, { fillTop: '#12262e', fillBot: '#071117' });
+    drawDemonPortrait(ctx, item.id, 22, 310, 104, { highlight: Boolean(item.hidden) });
+
     const wpns = item.weapons.map((w) => WEAPON_TYPES[w] || w).join('/');
     const arms = item.armors.map((a) => ARMOR_TYPES[a] || a).join('/');
-    drawPixelText(ctx, `${item.name}（${item.hidden ? '隱藏複合／究極' : `T${item.tier}`}）`, 13, 143, {
-      size: 9,
-      color: '#7ef2c8',
-    });
-    drawPixelText(ctx, `武器:${wpns}｜防具:${arms}`, 13, 157, {
-      size: 8,
-      color: '#b8e8ff',
+    drawPixelText(ctx, `${item.name}`, 138, 304, { size: 16, color: '#7ef2c8' });
+    drawPixelText(ctx, item.hidden ? '★ 隱藏究極／複合上級' : `T${item.tier} 魔族職業`, 138, 328, {
+      size: 12,
+      color: '#ffd480',
       bold: false,
     });
+    drawPixelText(ctx, `武器：${wpns}`, 138, 350, { size: 11, color: '#b8e8ff', bold: false });
+    drawPixelText(ctx, `防具：${arms}`, 138, 370, { size: 11, color: '#b8e8ff', bold: false });
+
     const mb = Object.entries(item.masterBonus || {})
       .map(([k, v]) => `${k.toUpperCase()}+${v}`)
       .join(' ');
-    drawPixelText(ctx, `★MASTER獎勵：${mb}`, 13, 170, {
-      size: 8,
-      color: '#ffe675',
-      bold: false,
-    });
+    drawPixelText(ctx, `★MASTER：${mb}`, 138, 392, { size: 11, color: '#ffe675', bold: false });
+
     const skillNames = item.skills.map((sk) => sk.name);
-    for (let r = 0; r < 3; r++) {
-      const chunk = skillNames.slice(r * 3, r * 3 + 3).join('・');
-      if (chunk) {
-        drawPixelText(ctx, chunk, 13, 184 + r * 14, { size: 8, color: '#f2f5ff', bold: false });
-      }
+    drawPixelText(ctx, `技能：${skillNames.slice(0, 3).join('・')}`, 22, 430, { size: 12, color: '#f2f5ff', bold: false });
+    if (skillNames.length > 3) {
+      drawPixelText(ctx, `　　　${skillNames.slice(3, 6).join('・')}`, 22, 452, { size: 12, color: '#f2f5ff', bold: false });
     }
     drawPixelText(
       ctx,
-      `合計：主角${PROTAGONIST_JOBS.length}職＋同伴${ALLY_JOBS.length}職＝${ALL_PLAYER_JOBS.length}職`,
-      13,
-      228,
-      { size: 8, color: '#90b8b5', bold: false }
+      `合計：主角${PROTAGONIST_JOBS.length}職＋同伴${ALLY_JOBS.length}職＝${ALL_PLAYER_JOBS.length}職 SFC 全立繪`,
+      22,
+      478,
+      { size: 11, color: '#90b8b5', bold: false }
     );
   }
 
@@ -437,51 +406,47 @@ export class InspectorScene {
     const cur = this.cursors[4];
     const item = this.gearEntries[cur];
     const total = this.gearEntries.length;
-    const windowSize = 7;
+    const windowSize = 8;
     const start = Math.max(0, Math.min(cur - 3, total - windowSize));
 
-    drawSfcWindow(ctx, 6, 28, 228, 120);
+    drawSfcWindow(ctx, 10, 48, 340, 260);
     for (let i = 0; i < windowSize; i++) {
       const idx = start + i;
       if (idx >= total) break;
       const g = this.gearEntries[idx];
-      const y = 34 + i * 16;
+      const y = 60 + i * 30;
       const sel = idx === cur;
       if (sel) {
-        ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-        ctx.fillRect(12, y - 1, 216, 14);
-        drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+        ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+        ctx.fillRect(18, y - 4, 324, 24);
+        drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
       }
-      drawPixelText(ctx, `${g.name}`, 24, y, {
-        size: 9,
+      drawPixelText(ctx, g.name, 40, y, {
+        size: 13,
         color: sel ? '#fff2a6' : '#dfe7ff',
         bold: sel,
       });
     }
 
-    drawSfcWindow(ctx, 6, 152, 228, 90, { fillTop: '#1b1d36', fillBot: '#0a0b1a' });
-    drawPixelText(ctx, `${item.section}｜${item.name}`, 13, 160, {
-      size: 9,
-      color: '#ffe675',
-    });
-    drawPixelText(ctx, item.detail.slice(0, 28), 13, 178, {
-      size: 9,
-      color: '#d8f0ff',
-      bold: false,
-    });
-    if (item.detail.length > 28) {
-      drawPixelText(ctx, item.detail.slice(28, 56), 13, 193, {
-        size: 9,
-        color: '#d8f0ff',
-        bold: false,
-      });
+    drawSfcWindow(ctx, 10, 318, 340, 186, { fillTop: '#1b1d36', fillBot: '#0a0b1a' });
+    drawPixelText(ctx, `${item.section}｜${item.name}`, 22, 336, { size: 14, color: '#ffe675' });
+    drawPixelText(ctx, item.detail.slice(0, 25), 22, 370, { size: 13, color: '#d8f0ff', bold: false });
+    if (item.detail.length > 25) {
+      drawPixelText(ctx, item.detail.slice(25, 50), 22, 398, { size: 13, color: '#d8f0ff', bold: false });
     }
     drawPixelText(
       ctx,
-      `總計：武${WEAPONS.length} 防${ARMORS.length} 飾${ACCESSORIES.length} 道${CONSUMABLES.length}｜冷卻:${BALANCE_CONFIG.dungeonEvents.cooldowns.encounterSteps}/${BALANCE_CONFIG.dungeonEvents.cooldowns.chestSteps}/${BALANCE_CONFIG.dungeonEvents.cooldowns.trapSteps}步`,
-      13,
-      224,
-      { size: 8, color: '#9ca8cf', bold: false }
+      `總計：武${WEAPONS.length} 防${ARMORS.length} 飾${ACCESSORIES.length} 道${CONSUMABLES.length}`,
+      22,
+      442,
+      { size: 12, color: '#9ca8cf', bold: false }
+    );
+    drawPixelText(
+      ctx,
+      `冷卻步數：遇敵${BALANCE_CONFIG.dungeonEvents.cooldowns.encounterSteps}／寶箱${BALANCE_CONFIG.dungeonEvents.cooldowns.chestSteps}／陷阱${BALANCE_CONFIG.dungeonEvents.cooldowns.trapSteps}`,
+      22,
+      468,
+      { size: 12, color: '#9ca8cf', bold: false }
     );
   }
 
@@ -496,10 +461,9 @@ export class InspectorScene {
     else if (this.tabIndex === 3) this._renderAlliesTab(ctx);
     else this._renderGearTab(ctx);
 
-    // 底部狀態列
-    drawSfcWindow(ctx, 6, 245, 228, 21, { fillTop: '#161229', fillBot: '#090712' });
-    drawPixelText(ctx, this.statusBanner.slice(0, 30), SCREEN_W / 2, 251, {
-      size: 8,
+    drawSfcWindow(ctx, 10, 514, 340, 36, { fillTop: '#161229', fillBot: '#090712' });
+    drawPixelText(ctx, this.statusBanner.slice(0, 28), SCREEN_W / 2, 524, {
+      size: 12,
       color: '#ffe896',
       align: 'center',
       bold: false,

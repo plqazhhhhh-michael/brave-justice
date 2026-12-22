@@ -1,6 +1,7 @@
-// 遊戲主入口：掌機殼管理、SFC 240×270 主迴圈、CRT 掃描線切換與場景路由（階段一＋階段二完整魔族據點）
+// 遊戲主入口：3/4 滿版 SFC 畫布（360×560 @3x = 1080×1680）、1/4 極簡原創暗黑控制列、圖片資源預載與場景路由
 
 import { SCREEN_W, SCREEN_H, RENDER_SCALE } from './core/sfcDraw.js';
+import { preloadAllAssets } from './core/assets.js';
 import { InputController } from './core/input.js';
 import { createNewGameState, loadSave, writeSave } from './core/save.js';
 import { TitleScene } from './scenes/titleScene.js';
@@ -12,6 +13,8 @@ import { ChurchScene } from './scenes/churchScene.js';
 
 class BraveJusticeApp {
   constructor() {
+    preloadAllAssets();
+
     this.canvas = document.getElementById('game-canvas');
     this.canvas.width = SCREEN_W * RENDER_SCALE;
     this.canvas.height = SCREEN_H * RENDER_SCALE;

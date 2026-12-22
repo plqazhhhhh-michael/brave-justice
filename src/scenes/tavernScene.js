@@ -1,4 +1,4 @@
-// 2.2 暗影酒場（酒館系統）：魔族室內背景、依關卡進度隨機生成魔族同伴（含 SFC 立繪）、3 人隊伍編成、10 人寄存名冊＋二次確認刪除、3 位常駐喝酒說書路人
+// 2.2 暗影酒場（360×560 滿版 SFC 魔族酒館）：正式 SFC 室內場景、隨機招募含超大立繪預覽、隊伍編成＆10 人寄存名冊＋二次確認刪除、3 位喝酒魔族說書路人
 
 import { SCREEN_W, SCREEN_H, drawSfcWindow, drawPixelText } from '../core/sfcDraw.js';
 import { drawTavernInterior, drawDemonPortrait } from '../core/portraits.js';
@@ -9,8 +9,8 @@ import { BALANCE_CONFIG } from '../data/balance.js';
 
 const TAVERN_MENU = [
   { id: 'recruit', label: '招募魔族同伴（隨機生成＋立繪）' },
-  { id: 'roster', label: '隊伍編成＆寄存名冊（上限10人）' },
-  { id: 'patrons', label: '與喝酒路人交談（打聽歷史與局勢）' },
+  { id: 'roster', label: '隊伍編成＆寄存名冊（上限 10 人）' },
+  { id: 'patrons', label: '與喝酒路人交談（打聽歷史局勢）' },
   { id: 'leave', label: '離開暗影酒場' },
 ];
 
@@ -65,7 +65,7 @@ export class TavernScene {
           this.mode = 'recruit';
           const tier = getTavernUnlockedTier(state.unlockedStage);
           const tierLabel = tier === 3 ? '上/中/下級' : tier === 2 ? '中/下級' : '下級';
-          this.msg = `目前酒館開放招募：${tierLabel}（◀▶換人/刷新）`;
+          this.msg = `開放招募：${tierLabel}（▲▼瀏覽 A招募）`;
         } else if (sel === 'roster') {
           this.rosterCursor = 0;
           this.mode = 'roster';
@@ -80,7 +80,7 @@ export class TavernScene {
     }
 
     if (this.mode === 'recruit') {
-      const totalItems = this.candidates.length + 1; // 最後一項為「刷新候選名單」
+      const totalItems = this.candidates.length + 1;
       if (key === 'CANCEL') {
         this.mode = 'menu';
         return;
@@ -117,9 +117,9 @@ export class TavernScene {
           state.tavernRoster.push(member);
           this.candidates.splice(this.recruitCursor, 1);
           this.recruitCursor = Math.min(this.recruitCursor, this.candidates.length);
-          this.msg = `隊伍已滿！${member.name} 已寄存於酒館名冊（${state.tavernRoster.length}/10）`;
+          this.msg = `隊伍已滿！${member.name} 已存入寄存名冊（${state.tavernRoster.length}/10）`;
         } else {
-          this.msg = '隊伍(3)與寄存名冊(10)皆已額滿！請先刪除多餘同伴';
+          this.msg = '隊伍(3)與寄存名冊(10)皆已滿！請先除名多餘同伴';
         }
       }
       return;
@@ -163,7 +163,6 @@ export class TavernScene {
         this.rosterActionCursor = this.rosterActionCursor === 0 ? 1 : 0;
       } else if (key === 'CONFIRM') {
         if (this.rosterActionCursor === 0) {
-          // 出戰 <-> 寄存切換
           if (entry.location === 'party') {
             if (state.tavernRoster.length >= BALANCE_CONFIG.maxTavernRoster) {
               this.msg = '寄存名冊已滿 10 人，無法轉為寄存！';
@@ -186,7 +185,6 @@ export class TavernScene {
           this.rosterCursor = Math.min(this.rosterCursor, this._allRosterList(state).length - 1);
           this.mode = 'roster';
         } else {
-          // 進入二次確認刪除
           this.deleteConfirmCursor = 1;
           this.mode = 'confirm_delete';
         }
@@ -256,55 +254,56 @@ export class TavernScene {
 
     drawTavernInterior(ctx, t);
 
-    drawSfcWindow(ctx, 6, 4, 228, 22, { fillTop: '#331524', fillBot: '#170810', highlight: true });
-    drawPixelText(ctx, '暗影酒場（魔族酒館）', 13, 10, { size: 9, color: '#ffe570' });
-    drawPixelText(ctx, `${state.gold}G｜隊${state.party.length}/3 寄${state.tavernRoster.length}/10`, 226, 10, {
-      size: 8,
+    drawSfcWindow(ctx, 10, 8, 340, 32, { fillTop: '#331524', fillBot: '#170810', highlight: true, alpha: 0.9 });
+    drawPixelText(ctx, '暗影酒場（魔族酒館）', 20, 17, { size: 13, color: '#ffe570' });
+    drawPixelText(ctx, `${state.gold}G｜隊${state.party.length}/3 寄${state.tavernRoster.length}/10`, 340, 17, {
+      size: 12,
       color: '#9cebff',
       align: 'right',
       bold: false,
     });
 
     if (this.mode === 'menu') {
-      drawSfcWindow(ctx, 6, 78, 228, 100);
+      // 上半留白 y=44..284 完整展示 SFC 老惡魔酒保與 3 位喝酒魔族路人！
+      drawSfcWindow(ctx, 10, 290, 340, 178, { alpha: 0.92 });
       TAVERN_MENU.forEach((item, idx) => {
-        const y = 88 + idx * 21;
+        const y = 307 + idx * 38;
         const sel = idx === this.menuCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 2, 216, 17);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 5, 324, 28);
+          drawPixelText(ctx, '▶', 22, y, { size: 14, color: '#ffe159' });
         }
-        drawPixelText(ctx, item.label, 25, y, { size: 9, color: sel ? '#fff2a6' : '#e6ecff', bold: sel });
+        drawPixelText(ctx, item.label, 42, y, { size: 14, color: sel ? '#fff2a6' : '#e6ecff', bold: sel });
       });
     } else if (this.mode === 'recruit') {
-      // 候選人清單（上方）＋ SFC 立繪預覽卡（下方）
-      drawSfcWindow(ctx, 6, 74, 228, 92);
+      // 候選人清單（中段）＋ SFC 超大 104×104 立繪預覽卡（下段）
+      drawSfcWindow(ctx, 10, 152, 340, 184, { alpha: 0.93 });
       const total = this.candidates.length + 1;
       for (let i = 0; i < total; i++) {
-        const y = 81 + i * 16;
+        const y = 166 + i * 32;
         const sel = i === this.recruitCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 1, 216, 14);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 4, 324, 26);
+          drawPixelText(ctx, '▶', 22, y, { size: 14, color: '#ffe159' });
         }
         if (i === this.candidates.length) {
-          drawPixelText(ctx, '↻ 重新隨機生成酒館候選名單（免費）', 25, y, {
-            size: 9,
+          drawPixelText(ctx, '↻ 重新隨機召集候選名單（免費）', 42, y, {
+            size: 13,
             color: sel ? '#9cf5ff' : '#7ec2e0',
             bold: sel,
           });
         } else {
           const c = this.candidates[i];
           const job = PLAYER_JOB_MAP[c.jobId];
-          drawPixelText(ctx, `${c.name} [${job?.name}] Lv.${c.level}`, 25, y, {
-            size: 9,
+          drawPixelText(ctx, `${c.name} [${job?.name}] Lv.${c.level}`, 42, y, {
+            size: 13,
             color: sel ? '#fff2a6' : '#e6ecff',
             bold: sel,
           });
-          drawPixelText(ctx, `${c.recruitCost}G`, 223, y, {
-            size: 8,
+          drawPixelText(ctx, `${c.recruitCost}G`, 336, y, {
+            size: 13,
             color: state.gold >= c.recruitCost ? '#ffe375' : '#ff7b89',
             align: 'right',
             bold: false,
@@ -312,32 +311,22 @@ export class TavernScene {
         }
       }
 
-      // 下方 SFC 48×48 立繪與屬性卡
-      drawSfcWindow(ctx, 6, 169, 228, 70, { fillTop: '#1c122e', fillBot: '#0b0714' });
+      // 下方 SFC 104×104 精緻大立繪與屬性卡
+      drawSfcWindow(ctx, 10, 344, 340, 162, { fillTop: '#1c122e', fillBot: '#0b0714', alpha: 0.95 });
       const cand = this.candidates[this.recruitCursor];
       if (cand) {
         const job = PLAYER_JOB_MAP[cand.jobId];
-        drawDemonPortrait(ctx, cand.jobId, 14, 180, 48);
-        drawPixelText(ctx, `${cand.name}｜${job?.name} (T${job?.tier})`, 70, 177, { size: 9, color: '#ffe675' });
+        drawDemonPortrait(ctx, cand.jobId, 22, 362, 104, { highlight: true });
+        drawPixelText(ctx, `${cand.name}`, 138, 358, { size: 16, color: '#ffe675' });
+        drawPixelText(ctx, `${job?.name}（T${job?.tier} 魔族同伴）`, 138, 381, { size: 12, color: '#9cebff', bold: false });
         const b = cand.baseStats;
-        drawPixelText(ctx, `HP:${b.maxHp} MP:${b.maxMp} STR:${b.str} INT:${b.int}`, 70, 193, {
-          size: 8,
-          color: '#c9e8ff',
-          bold: false,
-        });
-        drawPixelText(ctx, `VIT:${b.vit} MND:${b.mnd} AGI:${b.agi} LUK:${b.luk}`, 70, 207, {
-          size: 8,
-          color: '#c9e8ff',
-          bold: false,
-        });
-        drawPixelText(ctx, `A 確定招募 (${cand.recruitCost}G)｜B 返回`, 70, 222, {
-          size: 8,
-          color: '#8effb2',
-          bold: false,
-        });
+        drawPixelText(ctx, `HP ${b.maxHp}   MP ${b.maxMp}`, 138, 405, { size: 12, color: '#8effb2', bold: false });
+        drawPixelText(ctx, `STR ${b.str}  VIT ${b.vit}  INT ${b.int}`, 138, 427, { size: 12, color: '#d4e4ff', bold: false });
+        drawPixelText(ctx, `MND ${b.mnd}  AGI ${b.agi}  LUK ${b.luk}`, 138, 447, { size: 12, color: '#d4e4ff', bold: false });
+        drawPixelText(ctx, `A 招募(${cand.recruitCost}G) ｜ B 返回`, 138, 474, { size: 12, color: '#ffe675', bold: false });
       } else {
-        drawPixelText(ctx, '按「A 確定」刷新一批新的隨機魔族同伴！', SCREEN_W / 2, 198, {
-          size: 9,
+        drawPixelText(ctx, '按「A 確定」刷新一批新的隨機魔族同伴！', SCREEN_W / 2, 414, {
+          size: 14,
           color: '#9cf5ff',
           align: 'center',
           bold: false,
@@ -346,99 +335,107 @@ export class TavernScene {
     } else if (this.mode === 'roster' || this.mode === 'roster_action' || this.mode === 'confirm_delete') {
       const list = this._allRosterList(state);
       const winSize = 6;
-      const start = Math.max(0, Math.min(this.rosterCursor - 2, list.length - winSize));
-      drawSfcWindow(ctx, 6, 74, 228, 104);
+      const start = Math.max(0, Math.min(this.rosterCursor - 2, Math.max(0, list.length - winSize)));
+      drawSfcWindow(ctx, 10, 148, 340, 210, { alpha: 0.93 });
       for (let i = 0; i < winSize; i++) {
         const idx = start + i;
         if (idx >= list.length) break;
         const entry = list[idx];
-        const y = 81 + i * 16;
+        const y = 162 + i * 31;
         const sel = idx === this.rosterCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 1, 216, 14);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 4, 324, 25);
+          drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
         }
         const tag = entry.location === 'party' ? '現役' : '寄存';
         const job = PLAYER_JOB_MAP[entry.member.jobId];
-        drawPixelText(ctx, `[${tag}] ${entry.member.name}・${job?.name} Lv.${entry.member.level}`, 25, y, {
-          size: 8,
+        drawPixelText(ctx, `[${tag}] ${entry.member.name}・${job?.name} Lv.${entry.member.level}`, 40, y, {
+          size: 13,
           color: sel ? '#fff2a6' : entry.location === 'party' ? '#b8f5c8' : '#c5cde6',
           bold: sel,
         });
       }
 
-      // 下方選中同伴 SFC 立繪預覽
+      // 下方選中同伴 96×96 SFC 立繪預覽
       const cur = list[this.rosterCursor];
-      drawSfcWindow(ctx, 6, 181, 228, 58, { fillTop: '#16142e', fillBot: '#090817' });
+      drawSfcWindow(ctx, 10, 366, 340, 140, { fillTop: '#16142e', fillBot: '#090817', alpha: 0.95 });
       if (cur) {
-        drawDemonPortrait(ctx, cur.member.jobId, 14, 190, 40);
+        drawDemonPortrait(ctx, cur.member.jobId, 22, 384, 96, { highlight: cur.member.isProtagonist });
         const job = PLAYER_JOB_MAP[cur.member.jobId];
-        drawPixelText(ctx, `${cur.member.name}（${job?.name}）`, 62, 190, { size: 9, color: '#ffe675' });
+        drawPixelText(ctx, `${cur.member.name}`, 130, 382, { size: 16, color: '#ffe675' });
+        drawPixelText(ctx, `職業：${job?.name}  Lv.${cur.member.level}`, 130, 408, { size: 13, color: '#9cebff', bold: false });
         drawPixelText(
           ctx,
-          cur.member.isProtagonist ? '主角固定出戰（不可寄存或刪除）' : '按 A 切換出戰／寄存，或永久解雇刪除',
-          62,
-          207,
-          { size: 8, color: '#cde4ff', bold: false }
+          cur.member.isProtagonist ? '主角固定出戰（不可離隊或刪除）' : '按 A 切換出戰／寄存，或除名',
+          130,
+          436,
+          { size: 12, color: '#cde4ff', bold: false }
+        );
+        drawPixelText(
+          ctx,
+          `已 ★MASTER：${(cur.member.masteredJobs || []).length} 職`,
+          130,
+          462,
+          { size: 12, color: '#a8d4ff', bold: false }
         );
       }
 
       if (this.mode === 'roster_action' && cur) {
-        drawSfcWindow(ctx, 42, 108, 156, 62, { highlight: true });
-        drawPixelText(ctx, `操作：${cur.member.name}`, SCREEN_W / 2, 116, {
-          size: 9,
+        drawSfcWindow(ctx, 52, 206, 256, 114, { highlight: true, alpha: 0.97 });
+        drawPixelText(ctx, `操作：${cur.member.name}`, SCREEN_W / 2, 220, {
+          size: 14,
           color: '#ffe675',
           align: 'center',
         });
         const act0 = cur.location === 'party' ? '轉為酒館寄存' : '編入現役隊伍';
         const acts = [act0, '永久刪除（釋出名額）'];
         acts.forEach((lbl, idx) => {
-          const y = 134 + idx * 16;
+          const y = 252 + idx * 30;
           const s = idx === this.rosterActionCursor;
-          if (s) drawPixelText(ctx, '▶', 52, y, { size: 9, color: '#ffe159' });
-          drawPixelText(ctx, lbl, 64, y, { size: 9, color: idx === 1 ? '#ff8b9c' : '#f0f5ff', bold: s });
+          if (s) drawPixelText(ctx, '▶', 68, y, { size: 14, color: '#ffe159' });
+          drawPixelText(ctx, lbl, 90, y, { size: 14, color: idx === 1 ? '#ff8b9c' : '#f0f5ff', bold: s });
         });
       }
 
       if (this.mode === 'confirm_delete' && cur) {
-        ctx.fillStyle = 'rgba(5, 5, 12, 0.7)';
+        ctx.fillStyle = 'rgba(5, 5, 12, 0.74)';
         ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
-        drawSfcWindow(ctx, 22, 96, 196, 74, { fillTop: '#38121e', fillBot: '#1c080f', highlight: true });
-        drawPixelText(ctx, `確定永久刪除「${cur.member.name}」？`, SCREEN_W / 2, 107, {
-          size: 9,
+        drawSfcWindow(ctx, 26, 198, 308, 140, { fillTop: '#38121e', fillBot: '#1c080f', highlight: true, alpha: 0.97 });
+        drawPixelText(ctx, `確定永久刪除「${cur.member.name}」？`, SCREEN_W / 2, 216, {
+          size: 15,
           color: '#ff96a8',
           align: 'center',
         });
-        drawPixelText(ctx, '刪除後無法復原！', SCREEN_W / 2, 123, {
-          size: 9,
+        drawPixelText(ctx, '刪除後無法復原！', SCREEN_W / 2, 246, {
+          size: 13,
           color: '#f2f5ff',
           align: 'center',
           bold: false,
         });
         ['確認刪除', '取消返回'].forEach((lbl, idx) => {
-          const bx = idx === 0 ? 34 : 126;
+          const bx = idx === 0 ? 44 : 192;
           const s = idx === this.deleteConfirmCursor;
-          drawSfcWindow(ctx, bx, 140, 80, 22, { highlight: s });
-          drawPixelText(ctx, lbl, bx + 40, 146, {
-            size: 9,
+          drawSfcWindow(ctx, bx, 282, 124, 38, { highlight: s });
+          drawPixelText(ctx, lbl, bx + 62, 293, {
+            size: 14,
             color: s ? '#ffe675' : '#b7c2e2',
             align: 'center',
           });
         });
       }
     } else if (this.mode === 'patrons' || this.mode === 'patron_talk') {
-      drawSfcWindow(ctx, 6, 78, 228, 92);
+      drawSfcWindow(ctx, 10, 206, 340, 128, { alpha: 0.92 });
       TAVERN_PATRONS.forEach((p, idx) => {
-        const y = 89 + idx * 24;
+        const y = 222 + idx * 36;
         const sel = idx === this.patronCursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 2, 216, 19);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 5, 324, 28);
+          drawPixelText(ctx, '▶', 22, y, { size: 14, color: '#ffe159' });
         }
-        drawPixelText(ctx, `${p.name}（${p.role}）`, 25, y, {
-          size: 9,
+        drawPixelText(ctx, `${p.name}（${p.role}）`, 42, y, {
+          size: 14,
           color: sel ? '#fff2a6' : '#e6ecff',
           bold: sel,
         });
@@ -450,19 +447,19 @@ export class TavernScene {
           state.cycle > 1
             ? patron.ngPlus
             : patron.dialoguesByStage[state.unlockedStage] || patron.dialoguesByStage[1];
-        drawSfcWindow(ctx, 6, 146, 228, 94, { fillTop: '#241436', fillBot: '#10081c', highlight: true });
-        drawPixelText(ctx, `${patron.name} 舉起魔藥杯說：`, 14, 154, { size: 9, color: '#ffe675' });
+        drawSfcWindow(ctx, 10, 342, 340, 164, { fillTop: '#241436', fillBot: '#10081c', highlight: true, alpha: 0.96 });
+        drawPixelText(ctx, `${patron.name} 舉起魔藥杯說：`, 22, 356, { size: 14, color: '#ffe675' });
         const lines = this._wrapText(speech, 22);
         lines.slice(0, 4).forEach((ln, i) => {
-          drawPixelText(ctx, ln, 14, 171 + i * 14, { size: 9, color: '#f2f6ff', bold: false });
+          drawPixelText(ctx, ln, 22, 384 + i * 24, { size: 13, color: '#f2f6ff', bold: false });
         });
-        drawPixelText(ctx, 'A／B 結束交談', 224, 226, { size: 8, color: '#9ed8ff', align: 'right', bold: false });
+        drawPixelText(ctx, 'A／B 結束交談', 336, 482, { size: 12, color: '#9ed8ff', align: 'right', bold: false });
       }
     }
 
-    drawSfcWindow(ctx, 6, 244, 228, 22, { fillTop: '#1a0e21', fillBot: '#0b060f' });
-    drawPixelText(ctx, this.msg.slice(0, 28), SCREEN_W / 2, 250, {
-      size: 8,
+    drawSfcWindow(ctx, 10, 514, 340, 36, { fillTop: '#1a0e21', fillBot: '#0b060f', alpha: 0.92 });
+    drawPixelText(ctx, this.msg.slice(0, 26), SCREEN_W / 2, 524, {
+      size: 12,
       color: '#ffe896',
       align: 'center',
       bold: false,

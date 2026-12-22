@@ -1,16 +1,16 @@
-// 2.3 魔鍛黑市（裝備與道具商店）：魔焰熔爐室內背景、依 6 大關進度解鎖販售三格裝備與 FF 攻擊／復活消耗品、換裝可裝備判定與數值預覽、半價出售
+// 2.3 魔鍛黑市（360×560 滿版 SFC 裝備商店）：正式 SFC 魔焰熔爐室內背景、6 大關裝備與道具、換裝附角色立繪與數值預覽、半價出售
 
 import { SCREEN_W, drawSfcWindow, drawPixelText } from '../core/sfcDraw.js';
-import { drawShopInterior } from '../core/portraits.js';
+import { drawShopInterior, drawDemonPortrait } from '../core/portraits.js';
 import { canEquipItem, calcMemberStats, getEquipmentSlotType, getShopGearForStage } from '../core/partyLogic.js';
 import { WEAPON_TYPES, ARMOR_TYPES, CONSUMABLES, ITEM_BY_ID } from '../data/equipment.js';
 import { BALANCE_CONFIG } from '../data/balance.js';
 
 const SHOP_TABS = [
-  { id: 'buy_weapon', label: '買武器' },
-  { id: 'buy_armor', label: '買防具' },
-  { id: 'buy_acc', label: '買飾品' },
-  { id: 'buy_item', label: '買道具' },
+  { id: 'buy_weapon', label: '武器' },
+  { id: 'buy_armor', label: '防具' },
+  { id: 'buy_acc', label: '飾品' },
+  { id: 'buy_item', label: '道具' },
   { id: 'equip', label: '換裝' },
   { id: 'sell', label: '出售' },
 ];
@@ -20,7 +20,7 @@ export class ShopScene {
     this.app = app;
     this.tabIndex = 0;
     this.cursor = 0;
-    this.memberIndex = 0; // 換裝或比對裝備相容性的對象角色
+    this.memberIndex = 0;
     this.msg = '◀▶切分頁  ▲▼選商品  A購買/裝備  B離開';
   }
 
@@ -39,7 +39,6 @@ export class ShopScene {
     if (tab === 'buy_acc') return gear.accessories;
     if (tab === 'buy_item') return CONSUMABLES;
     if (tab === 'equip') {
-      // 列出目前隊員的 3 格已裝備（可卸下）＋ 倉庫中可裝備清單
       const member = state.party[this.memberIndex] || state.party[0];
       const rows = [
         { kind: 'switch_member', label: `切換角色：${member.name}（按 A 換下一位）` },
@@ -68,7 +67,6 @@ export class ShopScene {
       });
       return rows;
     }
-    // sell：倉庫裝備 ＋ 背包道具
     const sellRows = [];
     state.armory.forEach((itemId, idx) => {
       const item = ITEM_BY_ID[itemId];
@@ -195,7 +193,7 @@ export class ShopScene {
     if (item.def) parts.push(`DEF+${item.def}`);
     if (item.mdef) parts.push(`MDEF+${item.mdef}`);
     if (item.mp) parts.push(`MP+${item.mp}`);
-    const fitNames = state.party.filter((m) => canEquipItem(m, item)).map((m) => m.name.slice(0, 3));
+    const fitNames = state.party.filter((m) => canEquipItem(m, item)).map((m) => m.name.slice(0, 4));
     parts.push(`可裝:${fitNames.length ? fitNames.join('/') : '無'}`);
     return parts.join(' ');
   }
@@ -206,36 +204,39 @@ export class ShopScene {
 
     drawShopInterior(ctx, t);
 
-    drawSfcWindow(ctx, 6, 4, 228, 20, { fillTop: '#36121b', fillBot: '#18070d', highlight: true });
-    drawPixelText(ctx, `魔鍛黑市（第${state.unlockedStage}關商品）`, 13, 9, { size: 9, color: '#ffe570' });
-    drawPixelText(ctx, `${state.gold}G`, 226, 9, { size: 9, color: '#9ee8ff', align: 'right' });
+    drawSfcWindow(ctx, 10, 8, 340, 32, { fillTop: '#36121b', fillBot: '#18070d', highlight: true, alpha: 0.9 });
+    drawPixelText(ctx, `魔鍛黑市（第${state.unlockedStage}關商品）`, 20, 17, { size: 13, color: '#ffe570' });
+    drawPixelText(ctx, `${state.gold}G`, 340, 17, { size: 13, color: '#9ee8ff', align: 'right' });
 
     // 6 分頁標籤
-    const tabW = 38;
+    const tabW = 56;
     SHOP_TABS.forEach((tab, idx) => {
-      const x = 6 + idx * tabW;
+      const x = 10 + idx * 57;
       const active = idx === this.tabIndex;
-      drawSfcWindow(ctx, x, 27, tabW - 1, 18, {
+      drawSfcWindow(ctx, x, 46, tabW - 1, 30, {
         fillTop: active ? '#4a1d28' : '#11162e',
         fillBot: active ? '#260d14' : '#080b18',
         highlight: active,
+        alpha: 0.92,
       });
-      drawPixelText(ctx, tab.label, x + (tabW - 1) / 2, 31, {
-        size: 8,
+      drawPixelText(ctx, tab.label, x + (tabW - 1) / 2, 54, {
+        size: 12,
         color: active ? '#ffe878' : '#96a4c9',
         align: 'center',
       });
     });
+
+    // 中上 y=80..186 保留 106px 空間完整露出魔焰熔爐與魔族鍛造師！
 
     const items = this._getCurrentItems(state);
     const tab = SHOP_TABS[this.tabIndex].id;
     const winSize = 6;
     const start = Math.max(0, Math.min(this.cursor - 2, Math.max(0, items.length - winSize)));
 
-    drawSfcWindow(ctx, 6, 70, 228, 108);
+    drawSfcWindow(ctx, 10, 188, 340, 196, { alpha: 0.93 });
     if (items.length === 0) {
-      drawPixelText(ctx, '目前沒有可顯示的裝備或道具', SCREEN_W / 2, 118, {
-        size: 9,
+      drawPixelText(ctx, '目前沒有可顯示的裝備或道具', SCREEN_W / 2, 276, {
+        size: 14,
         color: '#8e98b8',
         align: 'center',
         bold: false,
@@ -245,40 +246,40 @@ export class ShopScene {
         const idx = start + i;
         if (idx >= items.length) break;
         const entry = items[idx];
-        const y = 78 + i * 16;
+        const y = 200 + i * 30;
         const sel = idx === this.cursor;
         if (sel) {
-          ctx.fillStyle = 'rgba(255, 220, 82, 0.16)';
-          ctx.fillRect(12, y - 1, 216, 14);
-          drawPixelText(ctx, '▶', 14, y, { size: 9, color: '#ffe159' });
+          ctx.fillStyle = 'rgba(255, 220, 82, 0.18)';
+          ctx.fillRect(18, y - 4, 324, 24);
+          drawPixelText(ctx, '▶', 22, y, { size: 13, color: '#ffe159' });
         }
         if (tab === 'equip') {
-          drawPixelText(ctx, entry.label, 25, y, {
-            size: 9,
+          drawPixelText(ctx, entry.label, 40, y, {
+            size: 13,
             color: sel ? '#fff2a6' : entry.canEquip === false ? '#6d7591' : '#e6ecff',
             bold: sel,
           });
         } else if (tab === 'sell') {
           const qtyTag = entry.qty ? ` x${entry.qty}` : '';
-          drawPixelText(ctx, `${entry.item.name}${qtyTag}`, 25, y, {
-            size: 9,
+          drawPixelText(ctx, `${entry.item.name}${qtyTag}`, 40, y, {
+            size: 13,
             color: sel ? '#fff2a6' : '#e6ecff',
             bold: sel,
           });
-          drawPixelText(ctx, `+${entry.sellPrice}G`, 223, y, {
-            size: 8,
+          drawPixelText(ctx, `+${entry.sellPrice}G`, 336, y, {
+            size: 12,
             color: '#8effb2',
             align: 'right',
             bold: false,
           });
         } else {
-          drawPixelText(ctx, entry.name, 25, y, {
-            size: 9,
+          drawPixelText(ctx, entry.name, 40, y, {
+            size: 13,
             color: sel ? '#fff2a6' : '#e6ecff',
             bold: sel,
           });
-          drawPixelText(ctx, `${entry.price}G`, 223, y, {
-            size: 8,
+          drawPixelText(ctx, `${entry.price}G`, 336, y, {
+            size: 12,
             color: state.gold >= entry.price ? '#ffe375' : '#ff7b89',
             align: 'right',
             bold: false,
@@ -287,38 +288,45 @@ export class ShopScene {
       }
     }
 
-    // 下方商品詳情／換裝數值預覽框
-    drawSfcWindow(ctx, 6, 181, 228, 60, { fillTop: '#1c1224', fillBot: '#0a060f' });
+    // 下方商品詳情／換裝立繪與數值預覽框
+    drawSfcWindow(ctx, 10, 392, 340, 114, { fillTop: '#1c1224', fillBot: '#0a060f', alpha: 0.95 });
     const focused = items[this.cursor];
     if (tab === 'equip') {
       const m = state.party[this.memberIndex] || state.party[0];
       const curSt = calcMemberStats(m);
-      let previewLine = `ATK:${curSt.atk} DEF:${curSt.def} MATK:${curSt.matk} MDEF:${curSt.mdef}`;
+      let preview1 = `ATK ${curSt.atk}   DEF ${curSt.def}`;
+      let preview2 = `MATK ${curSt.matk}  MDEF ${curSt.mdef}`;
       if (focused?.kind === 'equip_armory' && focused.canEquip) {
         const slot = getEquipmentSlotType(focused.item.id);
         const nextSt = calcMemberStats(m, { ...m.equipment, [slot]: focused.item.id });
-        previewLine = `ATK:${curSt.atk}→${nextSt.atk} DEF:${curSt.def}→${nextSt.def} M:${curSt.matk}→${nextSt.matk}`;
+        preview1 = `ATK ${curSt.atk}→${nextSt.atk}  DEF ${curSt.def}→${nextSt.def}`;
+        preview2 = `MATK ${curSt.matk}→${nextSt.matk} MDEF ${curSt.mdef}→${nextSt.mdef}`;
       }
-      drawPixelText(ctx, `角色：${m.name}（倉庫 ${state.armory.length} 件）`, 13, 189, { size: 9, color: '#ffe675' });
-      drawPixelText(ctx, previewLine, 13, 206, { size: 8, color: '#9cf5ff', bold: false });
-      drawPixelText(ctx, focused?.item ? this._describeItem(focused.item, state).slice(0, 28) : '按 A 切換隊員', 13, 222, {
-        size: 8,
+      drawDemonPortrait(ctx, m.jobId, 20, 410, 78, { highlight: m.isProtagonist });
+      drawPixelText(ctx, `${m.name}（倉庫 ${state.armory.length} 件）`, 108, 404, { size: 13, color: '#ffe675' });
+      drawPixelText(ctx, preview1, 108, 428, { size: 12, color: '#9cf5ff', bold: false });
+      drawPixelText(ctx, preview2, 108, 450, { size: 12, color: '#9cf5ff', bold: false });
+      drawPixelText(ctx, focused?.item ? this._describeItem(focused.item, state).slice(0, 20) : '按 A 切換隊員', 108, 474, {
+        size: 11,
         color: '#d4dcfa',
         bold: false,
       });
     } else if (focused) {
       const it = focused.item || focused;
-      drawPixelText(ctx, it.name, 13, 189, { size: 9, color: '#ffe675' });
+      drawPixelText(ctx, it.name, 22, 404, { size: 14, color: '#ffe675' });
       const desc = this._describeItem(it, state);
-      drawPixelText(ctx, desc.slice(0, 27), 13, 206, { size: 8, color: '#cde8ff', bold: false });
-      if (desc.length > 27) {
-        drawPixelText(ctx, desc.slice(27, 54), 13, 221, { size: 8, color: '#cde8ff', bold: false });
+      drawPixelText(ctx, desc.slice(0, 25), 22, 432, { size: 13, color: '#cde8ff', bold: false });
+      if (desc.length > 25) {
+        drawPixelText(ctx, desc.slice(25, 50), 22, 456, { size: 13, color: '#cde8ff', bold: false });
+      }
+      if (desc.length > 50) {
+        drawPixelText(ctx, desc.slice(50, 75), 22, 480, { size: 12, color: '#a8c2e8', bold: false });
       }
     }
 
-    drawSfcWindow(ctx, 6, 244, 228, 22, { fillTop: '#1a0e21', fillBot: '#0b060f' });
-    drawPixelText(ctx, this.msg.slice(0, 28), SCREEN_W / 2, 250, {
-      size: 8,
+    drawSfcWindow(ctx, 10, 514, 340, 36, { fillTop: '#1a0e21', fillBot: '#0b060f', alpha: 0.92 });
+    drawPixelText(ctx, this.msg.slice(0, 26), SCREEN_W / 2, 524, {
+      size: 12,
       color: '#ffe896',
       align: 'center',
       bold: false,
