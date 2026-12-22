@@ -1,4 +1,4 @@
-/* Brave Justice — SFC 16-bit Mobile Handheld Shell (Top 2/3 Screen + Bottom 1/3 Deck) */
+/* Brave Justice — iPhone 16 Standard (393×852 @3x) Top 3/4 Screen + Bottom 1/4 Original Dark-Fantasy Control Bar */
 
 *,
 *::before,
@@ -11,15 +11,15 @@
 }
 
 :root {
-  --shell-bg-top: #2f3342;
-  --shell-bg-bot: #1f222d;
-  --bezel-bg: #151720;
-  --bezel-edge: #464c61;
-  --deck-bg-top: #2a2e3c;
-  --deck-bg-bot: #1c1f29;
-  --dpad-face: #232630;
-  --dpad-edge: #0f1117;
-  --dpad-hi: #3b4052;
+  --shell-bg-top: #141222;
+  --shell-bg-bot: #0b0a14;
+  --bezel-bg: #0c0b16;
+  --bezel-edge: #352e52;
+  --deck-bg-top: #161326;
+  --deck-bg-bot: #0d0b18;
+  --dpad-face: #231f38;
+  --dpad-edge: #0c0a14;
+  --dpad-hi: #3b355c;
   --btn-cancel-top: #c93c4e;
   --btn-cancel-bot: #8a1f2e;
   --btn-confirm-top: #f4c63d;
@@ -38,15 +38,15 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
-  background: #0d0f15;
+  background: #08070f;
   color: var(--text-light);
-  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  font-family: "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* 掌機外殼：以 iPhone 16 標準解析度（393×852 pt / 1179×2556 px @3x）為基準 */
+/* iPhone 16 標準視口（393×852 pt / 1179×2556 px @3x） */
 .handheld-shell {
   width: 100%;
   max-width: 393px;
@@ -58,7 +58,7 @@ body {
   background: linear-gradient(180deg, var(--shell-bg-top) 0%, var(--shell-bg-bot) 100%);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78);
   position: relative;
 }
 
@@ -67,14 +67,14 @@ body {
     width: 393px;
     height: min(95dvh, 852px);
     border-radius: 34px;
-    border: 2px solid #444a5e;
+    border: 2px solid #352e52;
     overflow: hidden;
   }
 }
 
-/* ===== 上方約 2/3：主遊戲畫面區（極窄邊框最大化 iPhone 16 畫面面積） ===== */
+/* ===== 上方約 3/4（75%）：主遊戲畫面區 ===== */
 .screen-bay {
-  flex: 2 1 0;
+  flex: 3 1 0;
   min-height: 0;
   padding: 4px 5px 4px;
   display: flex;
@@ -85,10 +85,9 @@ body {
   flex: 1;
   min-height: 0;
   background: var(--bezel-bg);
-  border-radius: 12px;
-  border: 2px solid var(--bezel-edge);
-  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
-  padding: 4px 4px 5px;
+  border-radius: 10px;
+  border: 1.5px solid var(--bezel-edge);
+  padding: 3px 4px 4px;
   display: flex;
   flex-direction: column;
 }
@@ -101,25 +100,17 @@ body {
   flex-shrink: 0;
 }
 
-.power-led {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #3be87a;
-  box-shadow: 0 0 8px #3be87a;
-}
-
 .bezel-brand {
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #8f96b0;
+  letter-spacing: 0.14em;
+  color: #a49bc4;
 }
 
 .bezel-chip {
   appearance: none;
-  border: 1px solid #4b526b;
-  background: #232736;
+  border: 1px solid #443d66;
+  background: #1d1933;
   color: #c7cde0;
   font-size: 10px;
   font-weight: 700;
@@ -130,9 +121,9 @@ body {
 }
 
 .bezel-chip[aria-pressed="true"] {
-  background: #353c54;
+  background: #352c57;
   color: #ffe27a;
-  border-color: #7d6c3a;
+  border-color: #9e8238;
 }
 
 .viewport-frame {
@@ -140,7 +131,7 @@ body {
   min-height: 0;
   position: relative;
   background: #07080e;
-  border: 2px solid #090b10;
+  border: 1px solid #1e1a33;
   border-radius: 6px;
   overflow: hidden;
   display: flex;
@@ -148,7 +139,7 @@ body {
   justify-content: center;
 }
 
-/* SFC 16-bit 3x Retina 銳利畫布（點陣像素塊分明、繁體中文字高清不糊） */
+/* iPhone 16 5x 超採樣銳利畫布（1200×1350） */
 #game-canvas {
   width: 100%;
   height: 100%;
@@ -156,7 +147,7 @@ body {
   display: block;
 }
 
-/* 細微 SFC CRT 掃描線 */
+/* 選用細微 CRT 掃描線（預設關閉） */
 .viewport-frame.crt-on::after {
   content: "";
   position: absolute;
@@ -176,32 +167,30 @@ body {
   pointer-events: none;
 }
 
-/* ===== 下方約 1/3：實體感掌機操作面板 ===== */
+/* ===== 下方約 1/4（25%）：極簡原創暗黑奇幻操作列（無喇叭、無仿掌機飾件） ===== */
 .control-deck {
   flex: 1 1 0;
-  min-height: 178px;
-  max-height: 36%;
+  min-height: 164px;
+  max-height: 25%;
   background: linear-gradient(180deg, var(--deck-bg-top) 0%, var(--deck-bg-bot) 100%);
-  border-top: 2px solid #464c62;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
-  display: grid;
-  grid-template-columns: 1.2fr 0.45fr 1.15fr;
+  border-top: 1.5px solid #352e52;
+  display: flex;
   align-items: center;
-  padding: 10px 14px 12px;
-  gap: 4px;
+  justify-content: space-between;
+  padding: 6px 18px 8px;
 }
 
-/* 左側大十字鍵 */
+/* 左側：加大十字鍵 */
 .dpad-zone {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .dpad {
   position: relative;
-  width: clamp(128px, 34vw, 150px);
-  height: clamp(128px, 34vw, 150px);
+  width: clamp(144px, 38vw, 158px);
+  height: clamp(144px, 38vw, 158px);
   touch-action: none;
 }
 
@@ -209,7 +198,7 @@ body {
   position: absolute;
   border: 2px solid var(--dpad-edge);
   background: linear-gradient(180deg, var(--dpad-hi) 0%, var(--dpad-face) 100%);
-  color: #aeb6cf;
+  color: #c2c8e0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -217,60 +206,60 @@ body {
   padding: 0;
   box-shadow:
     inset 0 2px 1px rgba(255, 255, 255, 0.14),
-    0 4px 0 #0c0e13,
-    0 6px 12px rgba(0, 0, 0, 0.55);
+    0 3px 0 #090810,
+    0 5px 10px rgba(0, 0, 0, 0.55);
   transition: transform 0.05s ease, filter 0.05s ease;
 }
 
 .dpad-arrow {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
   pointer-events: none;
 }
 
 .dpad-up {
   top: 0;
-  left: 33%;
-  width: 34%;
-  height: 38%;
-  border-radius: 10px 10px 0 0;
+  left: 32%;
+  width: 36%;
+  height: 39%;
+  border-radius: 11px 11px 0 0;
   border-bottom: none;
 }
 
 .dpad-down {
   bottom: 0;
-  left: 33%;
-  width: 34%;
-  height: 38%;
-  border-radius: 0 0 10px 10px;
+  left: 32%;
+  width: 36%;
+  height: 39%;
+  border-radius: 0 0 11px 11px;
   border-top: none;
 }
 
 .dpad-left {
   left: 0;
-  top: 33%;
-  width: 38%;
-  height: 34%;
-  border-radius: 10px 0 0 10px;
+  top: 32%;
+  width: 39%;
+  height: 36%;
+  border-radius: 11px 0 0 11px;
   border-right: none;
 }
 
 .dpad-right {
   right: 0;
-  top: 33%;
-  width: 38%;
-  height: 34%;
-  border-radius: 0 10px 10px 0;
+  top: 32%;
+  width: 39%;
+  height: 36%;
+  border-radius: 0 11px 11px 0;
   border-left: none;
 }
 
 .dpad-center {
   position: absolute;
-  top: 33%;
-  left: 33%;
-  width: 34%;
-  height: 34%;
-  background: radial-gradient(circle at 50% 50%, #191c24 0%, #262a36 72%);
+  top: 32%;
+  left: 32%;
+  width: 36%;
+  height: 36%;
+  background: radial-gradient(circle at 50% 50%, #19162a 0%, #26223d 72%);
   pointer-events: none;
 }
 
@@ -280,63 +269,26 @@ body {
   color: #ffe27a;
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.65),
-    0 1px 0 #0c0e13;
+    0 1px 0 #090810;
 }
 
-/* 中央狀態指示與掌機喇叭孔 */
-.deck-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  height: 108px;
-}
-
-.input-readout {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #9ba3bf;
-  background: #141720;
-  border: 1px solid #353b50;
-  border-radius: 4px;
-  padding: 3px 6px;
-  min-width: 52px;
-  text-align: center;
-}
-
-.speaker-grille {
-  display: flex;
-  gap: 5px;
-  transform: rotate(-22deg);
-  opacity: 0.6;
-}
-
-.speaker-grille span {
-  width: 4px;
-  height: 26px;
-  border-radius: 3px;
-  background: #0d0f16;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* 右側：取消（B）與確定（A） */
+/* 右側：維持原樣之取消（B）與確定（A） */
 .action-zone {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
 }
 
 .action-cluster {
   position: relative;
-  width: clamp(128px, 34vw, 152px);
-  height: clamp(112px, 30vw, 134px);
+  width: clamp(134px, 35vw, 152px);
+  height: clamp(114px, 29vw, 130px);
 }
 
 .action-btn {
   position: absolute;
-  width: clamp(60px, 16vw, 70px);
-  height: clamp(60px, 16vw, 70px);
+  width: clamp(62px, 16.5vw, 70px);
+  height: clamp(62px, 16.5vw, 70px);
   border-radius: 50%;
   border: 2px solid #0e1017;
   display: flex;

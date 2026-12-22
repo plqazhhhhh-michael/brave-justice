@@ -19,22 +19,12 @@ const KEY_MAP = {
   KeyK: 'CANCEL',
 };
 
-const KEY_LABELS = {
-  UP: '▲ 上',
-  DOWN: '▼ 下',
-  LEFT: '◀ 左',
-  RIGHT: '▶ 右',
-  CONFIRM: 'A 確定',
-  CANCEL: 'B 取消',
-};
-
 export class InputController {
   constructor(onCommand) {
     this.onCommand = onCommand;
     this.activePointers = new Map();
     this.repeatTimer = null;
     this.repeatTimeout = null;
-    this.readoutEl = document.getElementById('input-readout');
     this.buttons = Array.from(document.querySelectorAll('[data-key]'));
     this.dpadEl = document.getElementById('dpad');
 
@@ -43,9 +33,6 @@ export class InputController {
   }
 
   _emit(key) {
-    if (this.readoutEl) {
-      this.readoutEl.textContent = KEY_LABELS[key] || key;
-    }
     if (navigator.vibrate) {
       try {
         navigator.vibrate(10);
