@@ -18,6 +18,8 @@ const MODULE_ORDER = [
   'src/core/sfcDraw.js',
   'src/core/partyLogic.js',
   'src/core/portraits.js',
+  'src/core/dungeonGen.js',
+  'src/core/dungeonRenderer.js',
   'src/core/input.js',
   'src/scenes/titleScene.js',
   'src/scenes/inspectorScene.js',
@@ -25,6 +27,7 @@ const MODULE_ORDER = [
   'src/scenes/tavernScene.js',
   'src/scenes/shopScene.js',
   'src/scenes/churchScene.js',
+  'src/scenes/dungeonScene.js',
   'src/main.js',
 ];
 

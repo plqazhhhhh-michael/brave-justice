@@ -57,7 +57,8 @@ export class TownScene {
           this.banner = `第${stage.id}關尚未解鎖！需先擊敗第${stage.id - 1}關 Boss`;
           return;
         }
-        this.mode = 'stage_launch_preview';
+        this.mode = 'hub';
+        this.app.enterDungeon(stage.id, 1, false);
       }
       return;
     }
