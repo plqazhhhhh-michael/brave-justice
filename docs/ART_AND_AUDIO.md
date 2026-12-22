@@ -5,9 +5,10 @@
 > * **魔族城鎮（據點主畫面 ＋ 三大建築室內造型）** → **100% 魔族與怪物世界設定**  
 > * **六大關迷宮地圖 ＋ 固定 Boss 房** → **100% 傳統勇者奇幻（人類王國）設定**
 >
-> **素材生成工具優先順序（全專案強制規則）**：  
+> **素材生成工具優先順序與品質鐵則（全專案強制規則）**：  
 > * 未來進入美術與音樂素材正式製作階段時，**優先使用 Google Flow（圖像／動畫）與 Google Flow Music（音樂）**；直到該側點數／額度用罄後，才改用其他／Audio 或內建生成點數。  
-> * 若當前處於無 Flow / Flow Music CLI 的手機／雲端環境，遇到圖像或音樂製作步驟時**必須直接告知作者改用 PC／Mac 電腦端繼續操作**（本規則同步存於 `.agents/rules/media-generation-priority.md` 與個人跨專案 Skill `media-generation-priority`）。
+> * 若當前處於無 Flow / Flow Music CLI 的手機／雲端環境，遇到圖像或音樂製作步驟時**必須直接告知作者改用 PC／Mac 電腦本機端繼續操作**（本規則同步存於 `.agents/rules/media-generation-priority.md` 與個人跨專案 Skill `media-generation-priority`）。
+> * **品質鐵則**：嚴禁以幾顆粗糙方塊／色塊敷衍當作正式背景或角色立繪！所有背景、場景、立繪、敵人與 Boss 皆須達到真正 **SFC 16-bit《DQ V／VI》《FF V／VI》**精細繪畫與配色水準，並完整填滿上方 **`3/4`** 主畫面空間（完整生成清單見 [FLOW_ART_PROMPTS.md](FLOW_ART_PROMPTS.md)）。
 
 ---
 
