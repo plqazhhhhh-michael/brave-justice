@@ -7,7 +7,7 @@ import { InputController } from './core/input.js';
 import { createNewGameState, createNewGamePlusState, loadSave, writeSave } from './core/save.js';
 import { InstallGuideScene } from './scenes/installGuideScene.js';
 import { TitleScene } from './scenes/titleScene.js';
-import { InspectorScene } from './scenes/inspectorScene.js';
+import { ArtGalleryScene } from './scenes/artGalleryScene.js';
 import { TownScene } from './scenes/townScene.js';
 import { TavernScene } from './scenes/tavernScene.js';
 import { ShopScene } from './scenes/shopScene.js';
@@ -32,7 +32,7 @@ class BraveJusticeApp {
     this.scenes = {
       install_guide: new InstallGuideScene(this),
       title: new TitleScene(this),
-      inspector: new InspectorScene(this),
+      gallery: new ArtGalleryScene(this),
       town: new TownScene(this),
       tavern: new TavernScene(this),
       shop: new ShopScene(this),
@@ -141,7 +141,7 @@ class BraveJusticeApp {
     const next = this.scenes[name];
     if (!next) return;
     this.activeScene = next;
-    if (name === 'title' || name === 'inspector') {
+    if (name === 'title' || name === 'gallery') {
       this.audio.playBgm('title');
     } else if (['town', 'tavern', 'shop', 'church'].includes(name)) {
       this.audio.playBgm('town');

@@ -26,7 +26,7 @@ const MODULE_ORDER = [
   'src/core/input.js',
   'src/scenes/installGuideScene.js',
   'src/scenes/titleScene.js',
-  'src/scenes/inspectorScene.js',
+  'src/scenes/artGalleryScene.js',
   'src/scenes/townScene.js',
   'src/scenes/tavernScene.js',
   'src/scenes/shopScene.js',

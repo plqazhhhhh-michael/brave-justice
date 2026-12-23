@@ -15,7 +15,7 @@ export class TitleScene {
     this.menuItems = [
       { id: 'new_game', label: '開始新遊戲' },
       { id: 'continue', label: '繼續冒險' },
-      { id: 'inspector', label: '開發者驗收／全 27 職立繪檢閱' },
+      { id: 'gallery', label: '美術設定集' },
     ];
   }
 
@@ -62,12 +62,12 @@ export class TitleScene {
         }
       } else if (selected.id === 'continue') {
         if (!this.app.savedPreview) {
-          this.showToast('尚無存檔！請先開始新遊戲或到驗收頁建立');
+          this.showToast('尚無冒險存檔！請先選擇「開始新遊戲」');
         } else {
           this.app.continueGame();
         }
-      } else if (selected.id === 'inspector') {
-        this.app.setScene('inspector');
+      } else if (selected.id === 'gallery') {
+        this.app.setScene('gallery');
       }
     }
   }
